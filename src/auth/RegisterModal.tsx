@@ -95,7 +95,10 @@ const RegisterModal = ({
         reset();
         setShowPassword(false);
         setShowConfirmPassword(false);
-        onClose();
+
+        // Cuenta verificada: volvemos al login para que ingrese
+        // con sus credenciales recién confirmadas.
+        onOpenLogin();
       } catch (error) {
         const mensaje =
           error instanceof Error

@@ -135,15 +135,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
       });
       setTokenRecuperacion("");
       setStep("success");
-      await Swal.fire({
-        title: "¡Contraseña actualizada!",
-        text: "Tu contraseña fue restablecida correctamente. Ya podés iniciar sesión.",
-        icon: "success",
-        background: "#171717",
-        color: "#F4F4F1",
-        confirmButtonColor: "#D4FF3A",
-        confirmButtonText: "Ir al inicio de sesión",
-      });
+    
     } catch (error) {
       const mensaje =
         error instanceof Error
@@ -224,8 +216,8 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
     "w-full rounded-full bg-[#D4FF3A] px-5 py-3.5 text-sm font-bold uppercase text-[#0B0B0C] transition hover:bg-[#E3FF78] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
 
   return (
-    <main className="min-h-screen bg-[#0B0B0C] px-4 py-8 sm:px-6 lg:flex lg:items-center lg:justify-center lg:py-12">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+    <main className="min-h-screen bg-[#0B0B0C] px-4 py-4 sm:px-6 lg:flex lg:items-center lg:justify-center lg:py-5">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 ">
         {/*COLUMNA IZQUIERDA */}
 
         <section className="flex flex-col justify-center">
@@ -278,7 +270,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
 
         {/*COLUMNA DERECHA*/}
         <section className="w-full">
-          <div className="rounded-2xl border border-[#303030] bg-[#0B0B0C] p-5 shadow-2xl sm:p-8 lg:p-9">
+          <div className="rounded-2xl border border-[#303030] bg-[#0B0B0C] p-5 shadow-2xl sm:p-7 lg:p-7">
             {/* ENCABEZADO DEL FORMULARIO */}
             <div className="mb-7 flex items-center justify-between">
               <div className="flex items-center gap-3">
