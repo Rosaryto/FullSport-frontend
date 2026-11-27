@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap');
+
+@import "tailwindcss";
+
+/* Colores y tipografías del mockup de FullSport */
+@theme {
+  --color-negro: #0b0b0c;
+  --color-lima: #d4ff3a;
+  --color-hueso: #f4f4f1;
+  --color-coral: #ff5a36;
+  --color-gris: #a1a1a6;
+  --font-titulo: "Anton", sans-serif;
+  --font-texto: "Inter", sans-serif;
+}
+
+body {
+  font-family: var(--font-texto);
+  background-color: var(--color-hueso);
+}
