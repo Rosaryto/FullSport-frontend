@@ -11,7 +11,7 @@ import DetalleProducto from "./components/pages/DetalleProducto";
 import Carrito from "./components/pages/Carrito";
 import Favoritos from "./components/pages/Favoritos";
 import Busqueda from "./components/pages/Busqueda";
-import RecuperarPassword from "./components/pages/RecuperarPassword";
+import RecuperarPassword from "./components/pages/RecuperarPassword.tsx";
 import Contacto from "./components/pages/Contacto";
 import Ayuda from "./components/pages/Ayuda";
 import PagoExitoso from "./components/pages/PagoExitoso";
@@ -21,10 +21,10 @@ import FormularioProducto from "./components/pages/FormularioProducto";
 import Error404 from "./components/pages/Error404";
 import ProtectorAdmin from "./components/routes/ProtectorAdmin";
 
-
 function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
   const [usuarioLogueado, setUsuarioLogueado] = useState(false);
   const [esAdmin, setEsAdmin] = useState(false);
   const [cantidadFavoritos, setCantidadFavoritos] = useState(0);
@@ -55,7 +55,16 @@ function AppContent() {
           <Route path="/carrito" element={<Carrito />} />
           <Route path="/favoritos" element={<Favoritos />} />
           <Route path="/busqueda" element={<Busqueda />} />
-          <Route path="/recuperar-password" element={<RecuperarPassword />} />
+          <Route
+            path="/RecuperarPassword"
+            element={
+              <RecuperarPassword
+                onBackToLogin={() => {
+                  setIsLoginOpen(true);
+                }}
+              />
+            }
+          />
           <Route path="/contacto" element={<Contacto />} />
           <Route path="/ayuda" element={<Ayuda />} />
           <Route path="/pago-exitoso" element={<PagoExitoso />} />
@@ -77,7 +86,10 @@ function AppContent() {
                 setIsLoginOpen(false);
                 setIsRegisterOpen(true);
               }}
-              onForgotPassword={() => { }}
+              onForgotPassword={() => {
+                setIsLoginOpen(false);
+                setIsForgotPasswordOpen(true);
+              }}
             />
 
             <RegisterModal
@@ -88,6 +100,14 @@ function AppContent() {
                 setIsLoginOpen(true);
               }}
             />
+            {isForgotPasswordOpen && (
+              <RecuperarPassword
+                onBackToLogin={() => {
+                  setIsForgotPasswordOpen(false);
+                  setIsLoginOpen(true);
+                }}
+              />
+            )}
           </>
         )}
       </BrowserRouter>
