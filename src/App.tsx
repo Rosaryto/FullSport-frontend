@@ -38,7 +38,7 @@ function App() {
       }}
     >
       <BrowserRouter>
-        <Menu cantidadCarrito={cantidadCarrito} cantidadFavoritos={cantidadFavoritos}/>
+        <Menu />
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/producto/:id" element={<DetalleProducto />} />
