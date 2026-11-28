@@ -56,22 +56,22 @@ function AppContent() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0B0B0C] px-6 py-10 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-negro px-6 py-10 text-center">
         <p className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
           Full Sport
         </p>
 
-        <div className="mt-5 h-1.5 w-24 rounded-full bg-[#D4FF3A]" />
+        <div className="mt-5 h-1.5 w-24 rounded-full bg-lima" />
 
         <p
-          className="mt-6 text-sm font-semibold uppercase tracking-[0.25em] text-[#D4FF3A] sm:text-base"
+          className="mt-6 text-sm font-semibold uppercase tracking-[0.25em] text-lima sm:text-base"
           role="status"
           aria-live="polite"
         >
           Cargando FULL SPORT...
         </p>
 
-        <p className="mt-3 text-xs font-medium tracking-[0.18em] text-[#A1A1A6] sm:text-sm">
+        <p className="mt-3 text-xs font-medium tracking-[0.18em] text-gris sm:text-sm">
           TU RENDIMIENTO COMIENZA AQUÍ
         </p>
       </div>
@@ -88,13 +88,16 @@ function AppContent() {
       }}
     >
       {/* Los contadores llegan al Navbar por AppContext (useAppContext);
-          acá solo se pasan las acciones de sesión. */}
+          acá solo se pasan las acciones de sesión. Se navega a "/" para
+          que los modales no queden suprimidos en /RecuperarPassword. */}
       <Menu
         onOpenLogin={() => {
+          navigate("/");
           setIsRegisterOpen(false);
           setIsLoginOpen(true);
         }}
         onOpenRegister={() => {
+          navigate("/");
           setIsLoginOpen(false);
           setIsRegisterOpen(true);
         }}

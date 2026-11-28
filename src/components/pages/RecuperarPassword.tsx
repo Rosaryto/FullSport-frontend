@@ -208,21 +208,21 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
   const numeroEtapa = step === "email" ? 1 : step === "code" ? 2 : 3;
 
   const inputClass =
-    "w-full rounded-lg border border-[#303030] bg-[#171717] px-4 py-3 text-sm text-[#F4F4F1] outline-none transition placeholder:text-[#77777D] focus:border-[#D4FF3A]";
+    "w-full rounded-lg border border-[#303030] bg-[#171717] px-4 py-3 text-sm text-hueso outline-none transition placeholder:text-[#77777D] focus:border-lima";
 
-  const labelClass = "mb-2 block text-sm font-semibold text-[#F4F4F1]";
+  const labelClass = "mb-2 block text-sm font-semibold text-hueso";
 
   const buttonClass =
-    "w-full rounded-full bg-[#D4FF3A] px-5 py-3.5 text-sm font-bold uppercase text-[#0B0B0C] transition hover:bg-[#E3FF78] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
+    "w-full rounded-full bg-lima px-5 py-3.5 text-sm font-bold uppercase text-negro transition hover:bg-[#E3FF78] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
 
   return (
-    <main className="min-h-screen bg-[#0B0B0C] px-4 py-4 sm:px-6 lg:flex lg:items-center lg:justify-center lg:py-5">
+    <main className="min-h-screen bg-negro px-4 py-4 sm:px-6 lg:flex lg:items-center lg:justify-center lg:py-5">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 ">
         {/*COLUMNA IZQUIERDA */}
 
         <section className="flex flex-col justify-center">
           {/* ETIQUETA */}
-          <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-[#D4FF3A]">
+          <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-lima">
             Recuperar contraseña
           </p>
 
@@ -230,21 +230,21 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
           <h1 className="font-display text-5xl uppercase leading-[0.95] text-white sm:text-6xl lg:text-7xl">
             {informacion.titulo}
 
-            <span className="mt-2 block text-[#D4FF3A]">
+            <span className="mt-2 block text-lima">
               {informacion.destacado}
             </span>
           </h1>
 
           {/* DESCRIPCIÓN */}
-          <p className="mt-7 max-w-lg text-base leading-relaxed text-[#A1A1A6] sm:text-lg">
+          <p className="mt-7 max-w-lg text-base leading-relaxed text-gris sm:text-lg">
             {informacion.descripcion}
           </p>
 
           {/* PROGRESO */}
           <div className="mt-9">
-            <div className="mb-3 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#A1A1A6]">
+            <div className="mb-3 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-gris">
               <span>Tu progreso</span>
-              <span className="text-[#D4FF3A]">{numeroEtapa} de 3</span>
+              <span className="text-lima">{numeroEtapa} de 3</span>
             </div>
 
             <div className="flex max-w-xs gap-2">
@@ -252,7 +252,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                 <div
                   key={numero}
                   className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
-                    numero <= numeroEtapa ? "bg-[#D4FF3A]" : "bg-[#303030]"
+                    numero <= numeroEtapa ? "bg-lima" : "bg-[#303030]"
                   }`}
                 />
               ))}
@@ -261,8 +261,8 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
 
           {/* EMAIL DE RECUPERACIÓN */}
           {step !== "email" && step !== "success" && (
-            <div className="mt-8 flex items-center gap-3 text-sm text-[#A1A1A6]">
-              <FiMail className="text-[#D4FF3A]" />
+            <div className="mt-8 flex items-center gap-3 text-sm text-gris">
+              <FiMail className="text-lima" />
               <span className="break-all">{email}</span>
             </div>
           )}
@@ -270,7 +270,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
 
         {/*COLUMNA DERECHA*/}
         <section className="w-full">
-          <div className="rounded-2xl border border-[#303030] bg-[#0B0B0C] p-5 shadow-2xl sm:p-7 lg:p-7">
+          <div className="rounded-2xl border border-[#303030] bg-negro p-5 shadow-2xl sm:p-7 lg:p-7">
             {/* ENCABEZADO DEL FORMULARIO */}
             <div className="mb-7 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -281,7 +281,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                 />
               </div>
 
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#303030] text-[#D4FF3A]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#303030] text-lima">
                 {informacion.icono}
               </div>
             </div>
@@ -291,7 +291,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                 {informacion.numero} · {informacion.formulario}
               </p>
 
-              <p className="mt-2 text-sm text-[#A1A1A6]">
+              <p className="mt-2 text-sm text-gris">
                 {step === "email" &&
                   "Ingresá el correo electrónico de tu cuenta."}
 
@@ -319,7 +319,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
 
                   <div className="relative">
                     <FiMail
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A1A1A6]"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gris"
                       size={19}
                     />
 
@@ -340,7 +340,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                   </div>
 
                   {errors.email && (
-                    <p className="mt-2 text-xs text-[#FF5A36]">
+                    <p className="mt-2 text-xs text-coral">
                       {errors.email.message}
                     </p>
                   )}
@@ -387,7 +387,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                   />
 
                   {errors.codigo && (
-                    <p className="mt-2 text-xs text-[#FF5A36]">
+                    <p className="mt-2 text-xs text-coral">
                       {errors.codigo.message}
                     </p>
                   )}
@@ -417,7 +417,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
 
                   <div className="relative">
                     <FiLock
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A1A1A6]"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gris"
                       size={18}
                     />
 
@@ -451,7 +451,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#A1A1A6] transition hover:text-[#D4FF3A]"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gris transition hover:text-lima"
                       aria-label="Mostrar u ocultar contraseña"
                     >
                       {showPassword ? (
@@ -462,13 +462,13 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                     </button>
                   </div>
 
-                  <p className="mt-2 text-xs text-[#A1A1A6]">
+                  <p className="mt-2 text-xs text-gris">
                     Mínimo 8 caracteres, una mayúscula, una minúscula y un
                     número.
                   </p>
 
                   {errors.nuevaPassword && (
-                    <p className="mt-2 text-xs text-[#FF5A36]">
+                    <p className="mt-2 text-xs text-coral">
                       {errors.nuevaPassword.message}
                     </p>
                   )}
@@ -482,7 +482,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
 
                   <div className="relative">
                     <FiLock
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A1A1A6]"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gris"
                       size={18}
                     />
 
@@ -505,7 +505,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                       onClick={() =>
                         setShowConfirmPassword(!showConfirmPassword)
                       }
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#A1A1A6] transition hover:text-[#D4FF3A]"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gris transition hover:text-lima"
                       aria-label="Mostrar u ocultar contraseña"
                     >
                       {showConfirmPassword ? (
@@ -517,7 +517,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                   </div>
 
                   {errors.confirmarPassword && (
-                    <p className="mt-2 text-xs text-[#FF5A36]">
+                    <p className="mt-2 text-xs text-coral">
                       {errors.confirmarPassword.message}
                     </p>
                   )}
@@ -537,15 +537,15 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
 
             {step === "success" && (
               <div className="py-5 text-center">
-                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-[#D4FF3A]/30 bg-[#D4FF3A]/10">
-                  <FiCheckCircle className="text-[#D4FF3A]" size={32} />
+                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-lima/30 bg-lima/10">
+                  <FiCheckCircle className="text-lima" size={32} />
                 </div>
 
                 <h3 className="font-display text-3xl uppercase text-white">
                   ¡TODO LISTO!
                 </h3>
 
-                <p className="mt-3 text-sm leading-relaxed text-[#A1A1A6]">
+                <p className="mt-3 text-sm leading-relaxed text-gris">
                   Tu contraseña fue actualizada correctamente. Ya podés ingresar
                   a tu cuenta.
                 </p>
@@ -566,7 +566,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                 type="button"
                 onClick={volverAtras}
                 disabled={isSubmitting}
-                className="mt-7 flex w-full items-center justify-center gap-2 text-sm font-semibold text-[#A1A1A6] transition hover:text-[#D4FF3A] disabled:opacity-50"
+                className="mt-7 flex w-full items-center justify-center gap-2 text-sm font-semibold text-gris transition hover:text-lima disabled:opacity-50"
               >
                 <FiArrowLeft size={17} />
 
