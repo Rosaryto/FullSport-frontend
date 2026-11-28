@@ -5,7 +5,12 @@ const Carrito = () => {
     <div className="min-h-screen bg-hueso font-sans text-negro antialiased">
       <Portada cantidadProductos={1} />
 
-      <main className="min-h-screen p-8">
+      <main className="pb-12.5 pt-5 md:pb-17.5 md:pt-7.5">
+        <div className="mx-auto w-full max-w-[1000px] px-4 grid gap-6 lg:grid-cols[2fr-1fr]">
+          <div className="flex flex-col gap-6">
+
+          </div>
+        </div>
         <h1 className="font-titulo text-5xl uppercase">Carrito</h1>
         <p className="mt-2 text-gris">P08 · Eliana</p>
       </main>
