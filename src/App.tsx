@@ -87,7 +87,18 @@ function AppContent() {
         setCantidadCarrito,
       }}
     >
-      <Menu />
+      <Menu
+        cantidadCarrito={cantidadCarrito}
+        cantidadFavoritos={cantidadFavoritos}
+        onOpenLogin={() => {
+          setIsRegisterOpen(false);
+          setIsLoginOpen(true);
+        }}
+        onOpenRegister={() => {
+          setIsLoginOpen(false);
+          setIsRegisterOpen(true);
+        }}
+      />
       <Routes>
         <Route path="/" element={<Inicio />} />
         <Route path="/producto/:id" element={<DetalleProducto />} />
