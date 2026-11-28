@@ -87,9 +87,9 @@ function AppContent() {
         setCantidadCarrito,
       }}
     >
+      {/* Los contadores llegan al Navbar por AppContext (useAppContext);
+          acá solo se pasan las acciones de sesión. */}
       <Menu
-        cantidadCarrito={cantidadCarrito}
-        cantidadFavoritos={cantidadFavoritos}
         onOpenLogin={() => {
           setIsRegisterOpen(false);
           setIsLoginOpen(true);
