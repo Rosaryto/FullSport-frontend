@@ -218,7 +218,7 @@ const RegisterModal = ({
   if (!isOpen) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#0B0B0C]/90 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-[#0B0B0C]/90 p-3 backdrop-blur-sm sm:p-5"
       onClick={handleClose}
     >
       <div

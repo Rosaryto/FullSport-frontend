@@ -21,8 +21,10 @@ body,
   margin: 0;
 }
 
+/* Sin min-width: forzar 320px generaba scroll horizontal cuando el
+   viewport efectivo era menor (ventana de escritorio, zoom o
+   dispositivos con viewport layout < 320px). */
 body {
-  min-width: 320px;
   background-color: #0B0B0C;
 }
 

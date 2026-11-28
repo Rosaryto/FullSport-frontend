@@ -159,7 +159,7 @@ const Menu = ({
 
   const claseEnlace =
     "flex w-full items-center gap-2 border-b border-borde-oscuro py-3.5 text-[0.8rem] font-semibold uppercase " +
-    "tracking-[0.12em] text-[#d4d4d6] transition-colors hover:text-lima md:w-auto md:border-0 md:text-[0.72rem]";
+    "tracking-[0.12em] text-[#d4d4d6] transition-colors hover:text-lima lg:w-auto lg:border-0 lg:text-[0.72rem]";
 
   const cerrarMenu = () => setMenuAbierto(false);
 
@@ -181,12 +181,12 @@ const Menu = ({
             />
           </Link>
 
-          <div className="hidden items-center md:flex">
+          <div className="hidden items-center lg:flex">
             <RedesSociales />
             <span className="ml-5.5 h-5 w-px bg-[#333]" />
           </div>
 
-          <div className="flex items-center gap-6 md:hidden">
+          <div className="flex items-center gap-6 lg:hidden">
             <AccionesEncabezado cantidadCarrito={cantidadCarrito} />
             <button
               onClick={() => setMenuAbierto(!menuAbierto)}
@@ -204,13 +204,13 @@ const Menu = ({
       </div>
 
       {/* Fila de navegación */}
-      <div className="relative md:border-b md:border-borde-oscuro">
+      <div className="relative lg:border-b lg:border-borde-oscuro">
         <div
-          className={`${CONTENEDOR} flex items-center justify-between md:min-h-11`}
+          className={`${CONTENEDOR} flex flex-wrap items-center justify-between gap-y-2 lg:min-h-11`}
         >
           <nav
             className={`${menuAbierto ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col items-start border-b border-borde-oscuro bg-negro px-4 pb-5 pt-1.5
-              md:static md:flex md:flex-row md:items-center md:gap-6 md:border-0 md:p-0 lg:gap-8`}
+              lg:static lg:flex lg:flex-row lg:items-center lg:gap-8 lg:border-0 lg:p-0`}
           >
             {ENLACES.map((enlace) => (
               <Link
@@ -242,20 +242,25 @@ const Menu = ({
               </Link>
             )}
 
-            {/* Sesión en móvil: dentro del menú hamburguesa */}
-            <div className="mt-4 w-full border-t border-borde-oscuro pt-4 md:hidden">
+            {/* Sesión en móvil: dentro del menú hamburguesa. Al tocar
+                Ingresar/Registrarse el menú se cierra para que no quede
+                encima del modal (el encabezado tiene mayor z-index). */}
+            <div
+              className="mt-4 w-full border-t border-borde-oscuro pt-4 lg:hidden"
+              onClick={cerrarMenu}
+            >
               <BloqueSesion
                 onOpenLogin={onOpenLogin}
                 onOpenRegister={onOpenRegister}
               />
             </div>
 
-            <div className="mt-4 md:hidden">
+            <div className="mt-4 lg:hidden">
               <RedesSociales />
             </div>
           </nav>
 
-          <div className="ml-auto hidden items-center gap-5 md:flex">
+          <div className="ml-auto hidden items-center gap-5 lg:flex">
             <AccionesEncabezado cantidadCarrito={cantidadCarrito} />
             <BloqueSesion
               onOpenLogin={onOpenLogin}
