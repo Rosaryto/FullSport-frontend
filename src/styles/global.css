@@ -1,0 +1,351 @@
+/* ==========================================
+   CONFIGURACIÓN GENERAL
+========================================== */
+:root {
+  font-family: 'Inter', sans-serif;
+  color: #FFFFFF;
+  background: #0B0B0C;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+/* Sin min-width: forzar 320px generaba scroll horizontal cuando el
+   viewport efectivo era menor (ventana de escritorio, zoom o
+   dispositivos con viewport layout < 320px). */
+body {
+  background-color: #0B0B0C;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: 'Anton', sans-serif;
+}
+
+/* ==========================================
+   AUTOCOMPLETADO DE FORMULARIOS
+========================================== */
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #171717 inset !important;
+  box-shadow: 0 0 0 1000px #171717 inset !important;
+  -webkit-text-fill-color: #F4F4F1 !important;
+  caret-color: #D4FF3A !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Firefox */
+input:-moz-autofill {
+  box-shadow: 0 0 0 1000px #171717 inset !important;
+  -moz-text-fill-color: #F4F4F1 !important;
+}
+/* ==========================================
+   FULL SPORT - SWEETALERT DARK PREMIUM
+========================================== */
+
+/* VENTANA PRINCIPAL */
+
+.swal2-popup:not(.swal2-toast) {
+  width: 390px !important;
+  max-width: calc(100vw - 32px) !important;
+  padding: 26px 28px !important;
+
+  background: linear-gradient(145deg, #1B1B1B, #111111) !important;
+
+  border: 1px solid #343434 !important;
+  border-radius: 20px !important;
+
+  color: #FFFFFF !important;
+  font-family: 'Inter', sans-serif !important;
+
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+}
+
+/* ==========================================
+   TÍTULOS Y DESCRIPCIONES
+========================================== */
+
+.swal2-popup:not(.swal2-toast) .swal2-title {
+  color: #FFFFFF !important;
+  font-family: 'Anton', sans-serif !important;
+  font-size: 1.5rem !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.5px !important;
+  line-height: 1.2 !important;
+  text-transform: uppercase !important;
+  margin-top: 10px !important;
+}
+
+.swal2-popup:not(.swal2-toast) .swal2-html-container {
+  color: #A1A1A6 !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.88rem !important;
+  line-height: 1.6 !important;
+  margin-top: 10px !important;
+}
+
+
+/* ==========================================
+   ÍCONOS
+========================================== */
+
+.swal2-popup:not(.swal2-toast) .swal2-icon {
+  width: 55px !important;
+  height: 55px !important;
+  margin: 4px auto 10px !important;
+  border-width: 2px !important;
+}
+
+.swal2-popup:not(.swal2-toast) .swal2-icon-content {
+  font-size: 29px !important;
+}
+
+/* ÉXITO */
+
+.swal2-icon.swal2-success {
+  border-color: rgba(212, 255, 58, 0.35) !important;
+  color: #D4FF3A !important;
+}
+
+.swal2-icon.swal2-success [class^='swal2-success-line'] {
+  background-color: #D4FF3A !important;
+}
+
+.swal2-icon.swal2-success .swal2-success-ring {
+  border-color: rgba(212, 255, 58, 0.18) !important;
+}
+
+/* ERROR */
+
+.swal2-icon.swal2-error {
+  border-color: rgba(255, 90, 54, 0.4) !important;
+}
+
+.swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
+  background-color: #FF5A36 !important;
+}
+
+/* INFORMACIÓN */
+
+.swal2-icon.swal2-info {
+  border-color: #D4FF3A !important;
+  color: #D4FF3A !important;
+}
+
+/* ==========================================
+   BOTONES
+========================================== */
+
+.swal2-popup:not(.swal2-toast) .swal2-actions {
+  gap: 12px !important;
+  margin: 18px auto 0 !important;
+}
+
+/* BOTÓN PRINCIPAL */
+
+.swal2-popup:not(.swal2-toast) .swal2-confirm {
+  min-height: 40px !important;
+  padding: 11px 26px !important;
+
+  border: 1px solid #D4FF3A !important;
+  border-radius: 50px !important;
+
+  background: #D4FF3A !important;
+  color: #0B0B0C !important;
+
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+
+  box-shadow: 0 4px 15px rgba(212, 255, 58, 0.12) !important;
+
+  transition:
+    background 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease !important;
+}
+
+/* HOVER */
+
+.swal2-popup:not(.swal2-toast) .swal2-confirm:hover {
+  background: #E4FF79 !important;
+  border-color: #E4FF79 !important;
+
+  transform: translateY(-2px) !important;
+
+  box-shadow:
+    0 8px 24px rgba(212, 255, 58, 0.25) !important;
+}
+
+/* CLICK */
+
+.swal2-popup:not(.swal2-toast) .swal2-confirm:active {
+  transform: scale(0.97) !important;
+}
+
+/* BOTÓN SECUNDARIO */
+
+.swal2-popup:not(.swal2-toast) .swal2-cancel {
+  min-height: 40px !important;
+  padding: 11px 23px !important;
+
+  border: 1px solid #414141 !important;
+  border-radius: 50px !important;
+
+  background: #252525 !important;
+  color: #F4F4F1 !important;
+
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+
+  transition: all 0.25s ease !important;
+}
+
+.swal2-popup:not(.swal2-toast) .swal2-cancel:hover {
+  background: #353535 !important;
+  border-color: #777777 !important;
+  color: #FFFFFF !important;
+  transform: translateY(-2px) !important;
+}
+
+/* ==========================================
+   BOTÓN DE CIERRE
+========================================== */
+
+.swal2-popup:not(.swal2-toast) .swal2-close {
+  width: 32px !important;
+  height: 32px !important;
+
+  border-radius: 50% !important;
+
+  color: #A1A1A6 !important;
+  font-size: 25px !important;
+
+  transition: all 0.25s ease !important;
+}
+
+.swal2-popup:not(.swal2-toast) .swal2-close:hover {
+  background: rgba(212, 255, 58, 0.12) !important;
+  color: #D4FF3A !important;
+  transform: rotate(90deg) !important;
+}
+
+/* ==========================================
+   CAMPOS DE TEXTO
+========================================== */
+
+.swal2-popup:not(.swal2-toast) .swal2-input {
+  background: #0B0B0C !important;
+
+  border: 1px solid #383838 !important;
+  border-radius: 11px !important;
+
+  color: #FFFFFF !important;
+
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.95rem !important;
+  text-align: center !important;
+
+  box-shadow: none !important;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease !important;
+}
+
+.swal2-popup:not(.swal2-toast) .swal2-input:focus {
+  border-color: #D4FF3A !important;
+  box-shadow: 0 0 0 3px rgba(212, 255, 58, 0.09) !important;
+}
+
+/* ETIQUETAS */
+
+.swal2-popup:not(.swal2-toast) .swal2-input-label {
+  color: #F4F4F1 !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 600 !important;
+}
+
+/* VALIDACIONES */
+
+.swal2-validation-message {
+  background: #242424 !important;
+  color: #FF5A36 !important;
+  border-radius: 8px !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+
+/* ==========================================
+   NOTIFICACIONES TOAST
+========================================== */
+
+.swal2-popup.swal2-toast {
+  width: 340px !important;
+  max-width: calc(100vw - 28px) !important;
+
+  padding: 14px 17px !important;
+
+  background: #171717 !important;
+
+  border: 1px solid #343434 !important;
+  border-radius: 14px !important;
+
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5) !important;
+}
+
+.swal2-popup.swal2-toast .swal2-title {
+  color: #FFFFFF !important;
+
+  font-family: 'Inter', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+.swal2-popup.swal2-toast .swal2-timer-progress-bar {
+  background: #D4FF3A !important;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 480px) {
+
+  .swal2-popup:not(.swal2-toast) {
+    width: calc(100vw - 28px) !important;
+    padding: 22px 18px !important;
+  }
+
+  .swal2-popup:not(.swal2-toast) .swal2-title {
+    font-size: 1.35rem !important;
+  }
+
+  .swal2-popup:not(.swal2-toast) .swal2-actions {
+    flex-wrap: wrap !important;
+  }
+}
