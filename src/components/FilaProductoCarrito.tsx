@@ -1,5 +1,5 @@
 import { STOCK_BAJO } from '../datosProductosCarrito/ProductoCarrito';
-import type { ProductoCarrito } from '../datosProductosCarrito/tiposProductoCarrito';
+import type { ProductoCarrito } from '../datosProductosCarrito/TiposProductoCarrito';
 import { FaTrash } from 'react-icons/fa';
 
 interface FilaProductoProps {

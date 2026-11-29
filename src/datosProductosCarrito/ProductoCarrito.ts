@@ -1,4 +1,4 @@
-import type { ProductoCarrito } from "./tiposProductoCarrito";
+import type { ProductoCarrito } from "./TiposProductoCarrito";
 
 export const productosIniciales: ProductoCarrito[] = [
   {

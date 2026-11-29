@@ -1,6 +1,6 @@
 
 import { ENVIO_GRATIS_DESDE } from '../datosProductosCarrito/ProductoCarrito';
-import type { CampoEnvio, DatosEnvio as Datos, TipoEnvio } from '../datosProductosCarrito/tiposProductoCarrito';
+import type { CampoEnvio, DatosEnvio as Datos, TipoEnvio } from '../datosProductosCarrito/TiposProductoCarrito';
 
 interface DefinicionCampo {
   id: CampoEnvio;

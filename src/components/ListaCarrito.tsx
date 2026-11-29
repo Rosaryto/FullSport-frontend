@@ -1,5 +1,5 @@
 import FilaProductoCarrito from "./FilaProductoCarrito";
-import type { ProductoCarrito } from "../datosProductosCarrito/tiposProductoCarrito";
+import type { ProductoCarrito } from "../datosProductosCarrito/TiposProductoCarrito";
 
 interface ListaCarritoProps {
   productos: ProductoCarrito[];
