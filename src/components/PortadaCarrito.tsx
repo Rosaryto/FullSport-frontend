@@ -25,7 +25,7 @@ export default function Portada({ cantidadProductos }: PortadaProps) {
           </span>
         </h1>
 
-        <ol className="flex flex-wrap gap-2">
+        <ol className=" flex flex-wrap gap-2">
           {PASOS.map((paso, i) => (
             <li
               key={paso}
