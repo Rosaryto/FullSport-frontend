@@ -60,8 +60,7 @@ const Footer = () => {
 
       <div
         aria-hidden="true"
-        className="my-8 select-none whitespace-nowrap text-center font-titulo text-[clamp(5rem,22vw,10.5rem)] leading-none text-[#17171a] md:mb-10 md:mt-12"
-      >
+    className="my-8 select-none whitespace-nowrap text-center font-titulo text-[clamp(2.8rem,14vw,6.5rem)] leading-none text-[#17171a] md:mb-10 md:mt-12"      >
         FULLSPORT
       </div>
 
