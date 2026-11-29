@@ -1,16 +1,39 @@
-import { useState } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router';
-import { FaInstagram, FaFacebookF, FaWhatsapp, FaRegHeart, FaRegQuestionCircle } from 'react-icons/fa';
-import { FiSearch, FiShoppingBag, FiMenu, FiX } from 'react-icons/fi';
-import logo from '../../assets/logo-fullsport-animado.svg';
-import { useAppContext } from '../../context/AppContext';
+import { useState } from "react";
+import { NavLink, Link, useNavigate } from "react-router";
+import {
+  FaInstagram,
+  FaFacebookF,
+  FaWhatsapp,
+  FaRegHeart,
+  FaRegQuestionCircle,
+} from "react-icons/fa";
+import {
+  FiSearch,
+  FiShoppingBag,
+  FiMenu,
+  FiX,
+  FiLogOut,
+} from "react-icons/fi";
+
+import logo from "../../assets/logo-fullsport-animado.svg";
+import { useAppContext } from "../../context/AppContext";
+import { useAuth } from "../../context/AuthContext.tsx";
 
 // P01 · Header, navegación y menú móvil · Rosario
-const Menu = () => {
+
+interface MenuProps {
+  onOpenLogin: () => void;
+  onOpenRegister: () => void;
+}
+
+const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
   const { cantidadFavoritos, cantidadCarrito } = useAppContext();
+  const { isAuthenticated, user, logout } = useAuth();
+
   const [buscadorAbierto, setBuscadorAbierto] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
-  const [termino, setTermino] = useState('');
+  const [termino, setTermino] = useState("");
+
   const navigate = useNavigate();
 
   const buscar = (e: React.FormEvent<HTMLFormElement>) => {
@@ -31,7 +54,7 @@ const Menu = () => {
   return (
     <>
       {/* ENCABEZADO */}
-      <header className="bg-negro px-4 md:px-16 py-4 flex items-center justify-between">
+      <header className="bg-negro px-4 md:px-6 lg:px-16 py-4 flex items-center justify-between">
         <Link to="/" aria-label="FullSport, inicio">
           <img src={logo} alt="FullSport" className="h-8 md:h-10" />
         </Link>
@@ -105,6 +128,70 @@ const Menu = () => {
             <span className="font-texto bg-lima text-negro text-xs font-extrabold rounded-full px-2">{cantidadFavoritos}</span>
           </NavLink>
           <NavLink to="/ayuda" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Ayuda</NavLink>
+
+          {/* Administración: solo para admins con sesión iniciada */}
+          {isAuthenticated && user?.rol === "admin" && (
+            <NavLink
+              to="/administrador"
+              onClick={() => setMenuAbierto(false)}
+              className="font-titulo text-3xl uppercase"
+            >
+              Administración
+            </NavLink>
+          )}
+
+          {/* Sesión en el menú móvil: visitante ve Ingresar/Registrarse;
+              cliente y admin ven su nombre, rol y el cierre de sesión. */}
+          <div className="flex flex-col gap-3 border-t border-zinc-800 pt-4 mt-3">
+            {!isAuthenticated ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuAbierto(false);
+                    onOpenLogin();
+                  }}
+                  className="rounded-full border border-lima px-4 py-2 text-lima font-bold uppercase"
+                >
+                  Ingresar
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuAbierto(false);
+                    onOpenRegister();
+                  }}
+                  className="rounded-full bg-lima px-4 py-2 text-negro font-bold uppercase"
+                >
+                  Registrarse
+                </button>
+              </>
+            ) : (
+              <div className="flex flex-col gap-1">
+                <span className="text-white">
+                  {user?.nombre} {user?.apellido}
+                </span>
+
+                <span
+                  className={`text-xs font-bold uppercase tracking-wider ${
+                    user?.rol === "admin" ? "text-lima" : "text-gris"
+                  }`}
+                >
+                  {user?.rol === "admin" ? "Administrador" : "Cliente"}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  className="mt-2 flex items-center gap-2 text-lima"
+                >
+                  <FiLogOut /> Cerrar sesión
+                </button>
+              </div>
+            )}
+          </div>
+
           <div className="flex gap-4 mt-3">
             <a href="#" aria-label="Instagram"><FaInstagram size={22} /></a>
             <a href="#" aria-label="Facebook"><FaFacebookF size={20} /></a>
@@ -113,9 +200,14 @@ const Menu = () => {
         </div>
       )}
 
-      {/* NAVEGACIÓN FIJA: solo en tablet y PC */}
-      <nav className="hidden md:flex sticky top-0 z-10 bg-negro border-t border-zinc-800 px-16 items-center justify-between">
-        <div className="flex gap-10">
+      {/* NAVEGACIÓN FIJA: solo en tablet y PC. El padding y los gaps
+          se reducen en tablet para que entren los botones de sesión;
+          desde lg (1024px) se conservan los valores originales.
+          flex-wrap: si el contenido no entra (p. ej. admin con
+          Administración), el grupo de la derecha pasa a una segunda
+          línea en lugar de desbordar. */}
+      <nav className="hidden md:flex sticky top-0 z-10 bg-negro border-t border-zinc-800 px-6 lg:px-16 items-center justify-between flex-wrap gap-y-1">
+        <div className="flex gap-4 lg:gap-10">
           <NavLink to="/" className={estiloLink} end>Inicio</NavLink>
           <a href="/#destacados" className="py-4 uppercase text-sm font-semibold tracking-wider text-gris hover:text-white">Destacado</a>
           <NavLink to="/contacto" className={estiloLink}>Contacto</NavLink>
@@ -125,8 +217,15 @@ const Menu = () => {
               <span className="bg-lima text-negro text-xs font-extrabold rounded-full px-2">{cantidadFavoritos}</span>
             </span>
           </NavLink>
+
+          {/* Administración: solo para admins con sesión iniciada */}
+          {isAuthenticated && user?.rol === "admin" && (
+            <NavLink to="/administrador" className={estiloLink}>
+              Administración
+            </NavLink>
+          )}
         </div>
-        <div className="flex gap-6 items-center text-white">
+        <div className="ml-auto flex gap-4 lg:gap-6 items-center text-white">
           <Link to="/carrito" aria-label="Carrito" className="relative">
             <FiShoppingBag size={24} />
             <span className="absolute -top-2 -right-3 bg-lima text-negro text-xs font-extrabold rounded-full px-1.5">
@@ -134,6 +233,53 @@ const Menu = () => {
             </span>
           </Link>
           <Link to="/ayuda" aria-label="Ayuda"><FaRegQuestionCircle size={22} /></Link>
+
+          {/* Sesión en escritorio: Ingresar/Registrarse o usuario + rol + logout */}
+          {!isAuthenticated ? (
+            <>
+              <button
+                type="button"
+                onClick={onOpenLogin}
+                className="rounded-full border border-lima px-4 py-2 text-lima text-sm font-bold"
+              >
+                Ingresar
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenRegister}
+                className="rounded-full bg-lima px-4 py-2 text-negro text-sm font-bold"
+              >
+                Registrarse
+              </button>
+            </>
+          ) : (
+            <div className="flex items-center gap-3">
+              <div className="text-right leading-tight">
+                <p className="text-sm">
+                  {user?.nombre} {user?.apellido}
+                </p>
+
+                <p
+                  className={`text-[11px] font-bold uppercase tracking-wider ${
+                    user?.rol === "admin" ? "text-lima" : "text-gris"
+                  }`}
+                >
+                  {user?.rol === "admin" ? "Administrador" : "Cliente"}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void logout()}
+                title="Cerrar sesión"
+                aria-label="Cerrar sesión"
+                className="text-lima"
+              >
+                <FiLogOut size={20} />
+              </button>
+            </div>
+          )}
         </div>
       </nav>
     </>
