@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router';
-import { FaBoxOpen, FaTags, FaArrowUpRightFromSquare } from 'react-icons/fa6';
+import { FaBoxOpen, FaTags, FaUsers, FaArrowUpRightFromSquare } from 'react-icons/fa6';
 
 // Estilo de cada opción de la barra: lima si es la página actual
 const estiloOpcion = ({ isActive }: { isActive: boolean }) =>
@@ -21,6 +21,9 @@ const PanelAdmin = () => {
           </NavLink>
           <NavLink to="/administrador/categorias" className={estiloOpcion}>
             <FaTags /> Categorías
+          </NavLink>
+          <NavLink to="/administrador/usuarios" className={estiloOpcion}>
+            <FaUsers /> Usuarios
           </NavLink>
           <Link
             to="/"

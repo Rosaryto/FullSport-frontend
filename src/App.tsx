@@ -17,6 +17,7 @@ import Administrador from './components/pages/Administrador';
 import FormularioProducto from './components/pages/FormularioProducto';
 import PanelAdmin from './components/pages/administrador/PanelAdmin';
 import AdminCategorias from './components/pages/administrador/AdminCategorias';
+import AdminUsuarios from './components/pages/administrador/AdminUsuarios';
 import Error404 from './components/pages/Error404';
 import ProtectorAdmin from './components/routes/ProtectorAdmin';
 
@@ -58,6 +59,7 @@ function App() {
               <Route path="crear" element={<FormularioProducto />} />
               <Route path="editar/:id" element={<FormularioProducto />} />
               <Route path="categorias" element={<AdminCategorias />} />
+              <Route path="usuarios" element={<AdminUsuarios />} />
             </Route>
           </Route>
           <Route path="*" element={<Error404 />} />
