@@ -12,6 +12,7 @@ import {
 import { AppContext } from "./context/AppContext";
 import Menu from "./components/shared/Menu";
 import Footer from "./components/shared/Footer";
+import PantallaCarga from "./components/shared/PantallaCarga";
 import Inicio from "./components/pages/Inicio";
 import DetalleProducto from "./components/pages/DetalleProducto";
 import Carrito from "./components/pages/Carrito";
@@ -24,6 +25,9 @@ import PagoExitoso from "./components/pages/PagoExitoso";
 import PagoFallido from "./components/pages/PagoFallido";
 import Administrador from "./components/pages/Administrador";
 import FormularioProducto from "./components/pages/FormularioProducto";
+import PanelAdmin from "./components/pages/administrador/PanelAdmin";
+import AdminCategorias from "./components/pages/administrador/AdminCategorias";
+import AdminUsuarios from "./components/pages/administrador/AdminUsuarios";
 import Error404 from "./components/pages/Error404";
 import ProtectorAdmin from "./components/routes/ProtectorAdmin";
 
@@ -37,8 +41,6 @@ function AppContent() {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [cantidadFavoritos, setCantidadFavoritos] = useState(0);
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
-  const [favoritos, setFavoritos] = useState<ReadonlySet<string>>(() => new Set());
-  const [carrito, setCarrito] = useState<ReadonlySet<string>>(() => new Set());
   const [isLoginOpen, setIsLoginOpen] = useState(true);
 
   // En la ruta de recuperación el login nunca se muestra (aunque
@@ -57,44 +59,16 @@ function AppContent() {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-negro px-6 py-10 text-center">
-        <p className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
-          Full Sport
-        </p>
-
-        <div className="mt-5 h-1.5 w-24 rounded-full bg-lima" />
-
-        <p
-          className="mt-6 text-sm font-semibold uppercase tracking-[0.25em] text-lima sm:text-base"
-          role="status"
-          aria-live="polite"
-        >
-          Cargando FULL SPORT...
-        </p>
-
-        <p className="mt-3 text-xs font-medium tracking-[0.18em] text-gris sm:text-sm">
-          TU RENDIMIENTO COMIENZA AQUÍ
-        </p>
-      </div>
-    );
+    return <PantallaCarga texto="Cargando FULL SPORT..." />;
   }
 
   return (
     <AppContext.Provider
       value={{
-        cantidadFavoritos: cantidadFavoritos + favoritos.size,
+        cantidadFavoritos,
         setCantidadFavoritos,
-        cantidadCarrito: cantidadCarrito + carrito.size,
+        cantidadCarrito,
         setCantidadCarrito,
-        favoritos,
-        carrito,
-        alternarFavorito: (id) => setFavoritos((actuales) => {
-          const siguientes = new Set(actuales);
-          if (!siguientes.delete(id)) siguientes.add(id);
-          return siguientes;
-        }),
-        agregarAlCarrito: (id) => setCarrito((actual) => actual.has(id) ? actual : new Set([...actual, id])),
       }}
     >
       {/* Los contadores llegan al Navbar por AppContext (useAppContext);
@@ -135,9 +109,13 @@ function AppContent() {
         <Route path="/pago-exitoso" element={<PagoExitoso />} />
         <Route path="/pago-fallido" element={<PagoFallido />} />
         <Route path="/administrador" element={<ProtectorAdmin />}>
-          <Route index element={<Administrador />} />
-          <Route path="crear" element={<FormularioProducto />} />
-          <Route path="editar/:id" element={<FormularioProducto />} />
+          <Route element={<PanelAdmin />}>
+            <Route index element={<Administrador />} />
+            <Route path="crear" element={<FormularioProducto />} />
+            <Route path="editar/:id" element={<FormularioProducto />} />
+            <Route path="categorias" element={<AdminCategorias />} />
+            <Route path="usuarios" element={<AdminUsuarios />} />
+          </Route>
         </Route>
         <Route path="*" element={<Error404 />} />
       </Routes>

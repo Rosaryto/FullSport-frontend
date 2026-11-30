@@ -20,7 +20,7 @@ export const cargarPaginaCatalogo = async (
   limite: number,
   signal: AbortSignal,
 ): Promise<PaginaCatalogo> => {
-  const respuesta = await listarProductos(pagina, limite, '', signal);
+  const respuesta = await listarProductos(pagina, limite, '', '', signal);
   if (!respuesta?.ok) throw new Error('No se pudo cargar el catálogo');
 
   const datos: PaginaCatalogo = await respuesta.json();

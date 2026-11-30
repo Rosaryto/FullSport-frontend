@@ -1,0 +1,49 @@
+
+
+interface ResumenProps {
+  cantidadProductos: number;
+  subtotal: number;
+  costoEnvio: number;
+}
+
+export default function Resumen({ cantidadProductos, subtotal, costoEnvio }: ResumenProps) {
+  const total = subtotal + costoEnvio;
+  const vacio = cantidadProductos === 0;
+  const fila = 'mb-3 flex justify-between text-[0.75rem] text-[#c9c9cc]';
+
+  return (
+    <aside className="rounded-[20px] bg-negro p-5.5 text-white">
+      <h2 className={`mb-2.5 font-titulo text-[1.85rem] font-normal uppercase`}>Resumen</h2>
+
+      <div className={fila}>
+        <span>Subtotal ({cantidadProductos} {cantidadProductos === 1 ? 'producto' : 'productos'})</span>
+        <strong className="font-extrabold text-blanco">{subtotal}</strong>
+      </div>
+      <div className={fila}>
+        <span>Envío</span>
+        {costoEnvio === 0 ? (
+          <strong className="font-extrabold text-lima">Gratis</strong>
+        ) : (
+          <strong className="font-extrabold text-white">{costoEnvio}</strong>
+        )}
+      </div>
+
+      <div className="mb-3.5 mt-4 flex items-end justify-between border-t border-[#2a2a2c] pt-3.5 text-[0.78rem] font-extrabold">
+        <span>Total</span>
+        <span className="font-titulo text-[2.3rem] font-normal leading-none text-lima">{total}</span>
+      </div>
+
+      <button className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-lima px-5.5 py-3.25 text-[0.7rem] font-extrabold uppercase tracking-[0.08em] text-negro transition hover:enabled:-translate-y-px hover:enabled:brightness-105 disabled:cursor-not-allowed disabled:opacity-40" disabled={vacio}>
+        Pagar con Mercado Pago <i className="bi bi-arrow-right" aria-hidden="true" />
+      </button>
+
+      <div className="mt-3.5 flex gap-2.5 rounded-[10px] bg-gris-oscuro px-3.5 py-3">
+        <i className="bi bi-lock shrink-0 text-[0.8rem] text-lima" aria-hidden="true" />
+        <p className="text-[0.62rem] leading-[1.6] text-[#c9c9cc]">
+          Te llevamos al checkout de Mercado Pago para pagar con tarjeta, dinero en cuenta o
+          efectivo. Para comprar tenés que haber iniciado sesión.
+        </p>
+      </div>
+    </aside>
+  );
+}

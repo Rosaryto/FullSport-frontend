@@ -1,29 +1,42 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { FiCheck, FiHeart, FiPackage } from 'react-icons/fi';
-import { useAppContext } from '../../context/AppContext';
 import { cargarPaginaCatalogo } from '../../helpers/catalogo';
 
-const pantallaTablet = '(min-width: 48rem)';
-const pantallaEscritorio = '(min-width: 64rem)';
 const precioARS = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
 
 const obtenerLimite = () => {
-  if (window.matchMedia(pantallaEscritorio).matches) return 15;
-  return window.matchMedia(pantallaTablet).matches ? 12 : 10;
+  if (window.innerWidth >= 1024) return 15;
+  return window.innerWidth >= 768 ? 12 : 10;
 };
 
-const suscribirPantalla = (actualizar: () => void) => {
-  const pantallas = [window.matchMedia(pantallaTablet), window.matchMedia(pantallaEscritorio)];
-  pantallas.forEach((pantalla) => pantalla.addEventListener('change', actualizar));
-  return () => pantallas.forEach((pantalla) => pantalla.removeEventListener('change', actualizar));
-};
-
-const GrillaPaginada = ({ limite }: { limite: number }) => {
-  const { carrito, favoritos, agregarAlCarrito, alternarFavorito } = useAppContext();
+const GrillaProductos = () => {
+  const [limite, setLimite] = useState(obtenerLimite);
   const [pagina, setPagina] = useState(1);
+  const [favoritos, setFavoritos] = useState<ReadonlySet<string>>(() => new Set());
+  const [carrito, setCarrito] = useState<ReadonlySet<string>>(() => new Set());
+
+  useEffect(() => {
+    const actualizarLimite = () => {
+      const nuevoLimite = obtenerLimite();
+      if (nuevoLimite === limite) return;
+      setLimite(nuevoLimite);
+      setPagina(1);
+    };
+
+    window.addEventListener('resize', actualizarLimite);
+    return () => window.removeEventListener('resize', actualizarLimite);
+  }, [limite]);
+
+  const alternarFavorito = (id: string) => {
+    setFavoritos((actuales) => {
+      const siguientes = new Set(actuales);
+      if (!siguientes.delete(id)) siguientes.add(id);
+      return siguientes;
+    });
+  };
   const [intento, setIntento] = useState(0);
   const [resultado, setResultado] = useState<
-    { pagina: number; intento: number; datos: Awaited<ReturnType<typeof cargarPaginaCatalogo>> | null }
+    { pagina: number; limite: number; intento: number; datos: Awaited<ReturnType<typeof cargarPaginaCatalogo>> | null }
   >();
 
   useEffect(() => {
@@ -36,20 +49,20 @@ const GrillaPaginada = ({ limite }: { limite: number }) => {
           setPagina(ultimaPagina);
           return;
         }
-        setResultado({ pagina, intento, datos });
+        setResultado({ pagina, limite, intento, datos });
       })
       .catch(() => {
-        if (!solicitud.signal.aborted) setResultado({ pagina, intento, datos: null });
+        if (!solicitud.signal.aborted) setResultado({ pagina, limite, intento, datos: null });
       });
     return () => solicitud.abort();
   }, [pagina, limite, intento]);
 
-  const datos = resultado?.pagina === pagina && resultado.intento === intento
+  const datos = resultado?.pagina === pagina && resultado.limite === limite && resultado.intento === intento
     ? resultado.datos
     : undefined;
 
   return (
-    <section aria-labelledby="titulo-productos" aria-busy={datos === undefined}>
+    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-8" aria-labelledby="titulo-productos" aria-busy={datos === undefined}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
         <h2 id="titulo-productos" className="font-titulo text-3xl uppercase sm:text-4xl">Productos</h2>
         {datos && datos.total > 0 && (
@@ -106,7 +119,7 @@ const GrillaPaginada = ({ limite }: { limite: number }) => {
                       aria-disabled={enCarrito || agotado}
                       disabled={agotado}
                       className="flex min-h-11 items-center justify-center gap-1 rounded-md bg-negro px-2 text-sm font-semibold text-white aria-disabled:bg-lima aria-disabled:text-negro disabled:bg-hueso disabled:text-negro/60"
-                      onClick={() => { if (!enCarrito && !agotado) agregarAlCarrito(producto._id); }}
+                      onClick={() => { if (!enCarrito && !agotado) setCarrito((actual) => new Set([...actual, producto._id])); }}
                     >
                       {!agotado && enCarrito && <FiCheck aria-hidden="true" />}
                       {textoCompra}
@@ -131,11 +144,6 @@ const GrillaPaginada = ({ limite }: { limite: number }) => {
       )}
     </section>
   );
-};
-
-const GrillaProductos = () => {
-  const limite = useSyncExternalStore(suscribirPantalla, obtenerLimite);
-  return <GrillaPaginada key={limite} limite={limite} />;
 };
 
 export default GrillaProductos;

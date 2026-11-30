@@ -1,18 +1,23 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import GrillaProductos from '../products/GrillaProductos';
+import SliderDestacados from './inicio/SliderDestacados';
+import CintaCategorias from './inicio/CintaCategorias';
 
 const Inicio = () => {
   const { hash, key } = useLocation();
 
+  // El link "Destacado" del menú y del footer baja hasta el slider
   useEffect(() => {
     if (hash === '#destacados') document.getElementById('destacados')?.scrollIntoView();
   }, [hash, key]);
 
   return (
-    <main id="destacados" className="mx-auto min-h-screen max-w-7xl scroll-mt-16 px-4 py-8 sm:px-8">
-      <h1 className="sr-only">Inicio</h1>
+    <main className="min-h-screen">
+      <SliderDestacados />
+      <CintaCategorias />
       <GrillaProductos />
+      {/* P04 · Categorías y publicidad */}
     </main>
   );
 };
