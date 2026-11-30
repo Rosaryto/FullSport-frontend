@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext.tsx";
 import LoginModal from "./auth/LoginModal.tsx";
 import RegisterModal from "./auth/RegisterModal.tsx";
@@ -10,6 +10,7 @@ import {
   useNavigate,
 } from "react-router";
 import { AppContext } from "./context/AppContext";
+import type { ProductoCatalogo } from "./helpers/catalogo";
 import Menu from "./components/shared/Menu";
 import Footer from "./components/shared/Footer";
 import PantallaCarga from "./components/shared/PantallaCarga";
@@ -33,13 +34,40 @@ import ProtectorAdmin from "./components/routes/ProtectorAdmin";
 
 const RUTA_RECUPERACION = "/RecuperarPassword";
 
+const CLAVE_FAVORITOS = "fullsport:favoritos";
+
+function leerFavoritos(): ProductoCatalogo[] {
+  try {
+    const guardados: unknown = JSON.parse(localStorage.getItem(CLAVE_FAVORITOS) ?? "[]");
+    return Array.isArray(guardados) ? guardados.filter(
+      (producto) => typeof producto?._id === "string" && typeof producto.nombre === "string" &&
+        typeof producto.precio === "number",
+    ) : [];
+  } catch {
+    return [];
+  }
+}
+
 function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
-  const [cantidadFavoritos, setCantidadFavoritos] = useState(0);
+  const [favoritos, setFavoritos] = useState(leerFavoritos);
+  const alternarFavorito = (producto: ProductoCatalogo) => {
+    setFavoritos((actuales) => actuales.some(({ _id }) => _id === producto._id)
+      ? actuales.filter(({ _id }) => _id !== producto._id)
+      : [...actuales, producto]);
+  };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CLAVE_FAVORITOS, JSON.stringify(favoritos));
+    } catch {
+      // Los favoritos siguen disponibles durante esta visita.
+    }
+  }, [favoritos]);
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
   const [isLoginOpen, setIsLoginOpen] = useState(true);
 
@@ -65,8 +93,9 @@ function AppContent() {
   return (
     <AppContext.Provider
       value={{
-        cantidadFavoritos,
-        setCantidadFavoritos,
+        favoritos,
+        cantidadFavoritos: favoritos.length,
+        alternarFavorito,
         cantidadCarrito,
         setCantidadCarrito,
       }}
