@@ -37,6 +37,8 @@ function AppContent() {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [cantidadFavoritos, setCantidadFavoritos] = useState(0);
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
+  const [favoritos, setFavoritos] = useState<ReadonlySet<string>>(() => new Set());
+  const [carrito, setCarrito] = useState<ReadonlySet<string>>(() => new Set());
   const [isLoginOpen, setIsLoginOpen] = useState(true);
 
   // En la ruta de recuperación el login nunca se muestra (aunque
@@ -81,10 +83,18 @@ function AppContent() {
   return (
     <AppContext.Provider
       value={{
-        cantidadFavoritos,
+        cantidadFavoritos: cantidadFavoritos + favoritos.size,
         setCantidadFavoritos,
-        cantidadCarrito,
+        cantidadCarrito: cantidadCarrito + carrito.size,
         setCantidadCarrito,
+        favoritos,
+        carrito,
+        alternarFavorito: (id) => setFavoritos((actuales) => {
+          const siguientes = new Set(actuales);
+          if (!siguientes.delete(id)) siguientes.add(id);
+          return siguientes;
+        }),
+        agregarAlCarrito: (id) => setCarrito((actual) => actual.has(id) ? actual : new Set([...actual, id])),
       }}
     >
       {/* Los contadores llegan al Navbar por AppContext (useAppContext);

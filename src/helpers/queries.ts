@@ -1,16 +1,18 @@
 // Todas las peticiones al backend van en este archivo
-const urlBase = import.meta.env.VITE_API_FULLSPORT;
+const urlBase = (import.meta.env.VITE_API_FULLSPORT?.trim() ||
+  (import.meta.env.DEV ? 'http://localhost:3000/api' : '/api')).replace(/\/+$/, '');
 const urlProductos = urlBase + '/productos';
 const urlCategorias = urlBase + '/categorias';
 
-export const listarProductos = async (pagina = 1, limite = 15, termino = '') => {
+export const listarProductos = async (pagina = 1, limite = 15, termino = '', signal?: AbortSignal) => {
   try {
     const respuesta = await fetch(
-      `${urlProductos}?pagina=${pagina}&limite=${limite}&termino=${termino}`
+      `${urlProductos}?pagina=${pagina}&limite=${limite}&termino=${encodeURIComponent(termino)}`,
+      { signal }
     );
     return respuesta;
   } catch (error) {
-    console.error(error);
+    if (!signal?.aborted) console.error(error);
   }
 };
 

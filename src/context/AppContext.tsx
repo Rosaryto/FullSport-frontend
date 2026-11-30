@@ -7,6 +7,10 @@ export interface ContextoApp {
   setCantidadFavoritos: (valor: number) => void;
   cantidadCarrito: number;
   setCantidadCarrito: (valor: number) => void;
+  favoritos: ReadonlySet<string>;
+  carrito: ReadonlySet<string>;
+  alternarFavorito: (id: string) => void;
+  agregarAlCarrito: (id: string) => void;
 }
 
 export const AppContext = createContext<ContextoApp | undefined>(undefined);
