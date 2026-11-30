@@ -34,5 +34,34 @@ export const listarCategorias = async () => {
   }
 };
 
-// Las rutas protegidas (crear, editar, borrar, carrito) llevan credentials: 'include'
-// Cada responsable agrega acá las funciones de su parte.
+export interface DatosNuevoProducto {
+  nombre: string;
+  categoria: string;
+  descripcion: string;
+  precio: number;
+  stock: number;
+  imagen: string;
+}
+
+const solicitarCambioProducto = async (url: string, opciones: RequestInit, mensaje: string) => {
+  const respuesta = await fetch(url, opciones).catch(() => {
+    throw new Error('No se pudo conectar con el servidor de productos');
+  });
+  if (respuesta.ok) return;
+
+  const datos = await respuesta.json().catch(() => null);
+  throw new Error(typeof datos?.mensaje === 'string' ? datos.mensaje : mensaje);
+};
+
+export const crearProducto = (datos: DatosNuevoProducto, token: string) =>
+  solicitarCambioProducto(urlProductos, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(datos),
+  }, 'No se pudo crear el producto');
+
+export const eliminarProducto = (id: string, token: string) =>
+  solicitarCambioProducto(`${urlProductos}/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  }, 'No se pudo eliminar el producto');
