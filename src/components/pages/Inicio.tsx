@@ -232,9 +232,21 @@ const Inicio = () => {
         )}
       </section>
 
-      <div id="destacados" className="mx-auto max-w-7xl scroll-mt-16 px-4 py-8 sm:px-8">
-        <GrillaProductos />
-      </div>
+      {/* Sección del catálogo sobre fondo oscuro de la paleta (bg-negro);
+          el scroll con #destacados lo conserva el id de esta sección. */}
+      <section
+        id="destacados"
+        aria-label="Catálogo de productos"
+        className="relative scroll-mt-16 overflow-hidden bg-negro"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(212,255,58,0.12),transparent_55%)]"
+        />
+        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-8 sm:py-12">
+          <GrillaProductos />
+        </div>
+      </section>
     </main>
   );
 };

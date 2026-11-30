@@ -7,6 +7,7 @@ export interface ProductoCatalogo {
   precio: number;
   stock: number;
   imagen?: string;
+  descripcion?: string;
 }
 
 // Un slide del slider de destacados: el catálogo trae los campos básicos y,
@@ -33,9 +34,10 @@ const validarPaginaCatalogo = (datos: unknown): PaginaCatalogo | null => {
   return { productos, total, totalPaginas };
 };
 
-// Valida la forma de un producto y lo adapta a un slide (solo lee datos ya
-// traídos por los helpers; acá no se hacen fetch).
-export const aSlide = (dato: unknown): SlideDestacado | null => {
+// Valida la forma de un producto del catálogo y normaliza sus campos
+// opcionales; null si no tiene lo esperado (solo lee datos ya traídos por los
+// helpers; acá no se hacen fetch).
+export const aProductoCatalogo = (dato: unknown): ProductoCatalogo | null => {
   if (typeof dato !== 'object' || dato === null) return null;
   const producto = dato as Record<string, unknown>;
   if (
@@ -56,6 +58,9 @@ export const aSlide = (dato: unknown): SlideDestacado | null => {
   };
 };
 
+// Un slide del destacados tiene la misma forma que un producto del catálogo.
+export const aSlide = (dato: unknown): SlideDestacado | null => aProductoCatalogo(dato);
+
 export const cargarPaginaCatalogo = async (
   pagina: number,
   limite: number,
@@ -66,7 +71,12 @@ export const cargarPaginaCatalogo = async (
 
   const datos = validarPaginaCatalogo(await respuesta.json());
   if (!datos) throw new Error('La respuesta del catálogo no tiene el formato esperado');
-  return datos;
+
+  // Descarta los productos que no cumplan la forma esperada (regla 6).
+  const productos = datos.productos
+    .map(aProductoCatalogo)
+    .filter((producto): producto is ProductoCatalogo => producto !== null);
+  return { ...datos, productos };
 };
 
 // Primeros productos marcados como destacados en la base de datos. Si el
