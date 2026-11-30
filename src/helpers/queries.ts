@@ -4,10 +4,18 @@ const urlBase = (import.meta.env.VITE_API_FULLSPORT?.trim() ||
 const urlProductos = urlBase + '/productos';
 const urlCategorias = urlBase + '/categorias';
 
-export const listarProductos = async (pagina = 1, limite = 15, termino = '', signal?: AbortSignal) => {
+export const listarProductos = async (
+  pagina = 1,
+  limite = 15,
+  termino = '',
+  signal?: AbortSignal,
+  destacado = false,
+) => {
   try {
     const respuesta = await fetch(
-      `${urlProductos}?pagina=${pagina}&limite=${limite}&termino=${encodeURIComponent(termino)}`,
+      `${urlProductos}?pagina=${pagina}&limite=${limite}&termino=${encodeURIComponent(termino)}${
+        destacado ? '&destacado=true' : ''
+      }`,
       { signal }
     );
     return respuesta;
