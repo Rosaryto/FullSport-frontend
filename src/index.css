@@ -19,3 +19,23 @@ body {
   font-family: var(--font-texto);
   background-color: var(--color-hueso);
 }
+
+/* Pantalla de carga: la parte lima de la barra va y viene */
+.barra-carga-relleno {
+  animation: barra-carga 1.4s ease-in-out infinite;
+}
+
+@keyframes barra-carga {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-carga-relleno {
+    animation: none;
+  }
+}
