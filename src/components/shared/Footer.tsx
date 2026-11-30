@@ -39,9 +39,9 @@ const COLUMNAS: PieColumna[] = [
     { texto: 'Preguntas frecuentes', ruta: '/ayuda?tema=preguntas-frecuentes' },
   ] },
   { titulo: 'Contacto', enlaces: canalesContacto
-    .filter(({ id }) => id !== 'whatsapp')
-    .map(({ titulo, valor, enlace }) => ({
-      texto: valor || titulo,
+    .filter(({ id, enlace }) => id !== 'whatsapp' && enlace)
+    .map(({ valor, enlace }) => ({
+      texto: valor,
       ruta: '/contacto',
       externo: enlace,
     })),

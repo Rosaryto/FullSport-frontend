@@ -43,8 +43,9 @@ function AppContent() {
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
   const [isLoginOpen, setIsLoginOpen] = useState(true);
 
-  const rutaPublicaSinModal = [RUTA_RECUPERACION.toLowerCase(), "/contacto", "/ayuda"]
-    .includes(location.pathname.toLowerCase().replace(/\/+$/, ""));
+  const rutaActual = location.pathname.toLowerCase().replace(/\/+$/, "");
+  const enAtencion = rutaActual === "/contacto" || rutaActual === "/ayuda";
+  const rutaPublicaSinModal = enAtencion || rutaActual === RUTA_RECUPERACION.toLowerCase();
 
   // SESIÓN → MODALES
   // Cambios de sesión durante el render (patrón "adjusting state when
@@ -57,7 +58,7 @@ function AppContent() {
     setIsRegisterOpen(false);
   }
 
-  if (isLoading) {
+  if (isLoading && !enAtencion) {
     return <PantallaCarga texto="Cargando FULL SPORT..." />;
   }
 

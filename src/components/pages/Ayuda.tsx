@@ -25,7 +25,8 @@ const temas = new Map([
 
 const Ayuda = () => {
   const [parametros] = useSearchParams();
-  const claveActual = parametros.get('tema') ?? '';
+  const claveSolicitada = parametros.get('tema') ?? '';
+  const claveActual = temas.has(claveSolicitada) ? claveSolicitada : 'preguntas-frecuentes';
   const tema = temas.get(claveActual);
 
   return (
