@@ -1,7 +1,7 @@
 import type { Producto } from '../interfaces/Producto';
 import mancuerna from '../assets/destacados/mancuerna-hexagonal-5kg.webp';
 import bandasElasticas from '../assets/destacados/bandas-elasticas.webp';
-import conjuntoTopCalza from '../assets/destacados/conjunto-top-calza-verde.webp';
+import remeraAzul from '../assets/destacados/remera-azul.webp';
 import colchoneta from '../assets/destacados/colchoneta-yoga.webp';
 
 // P02 · Productos de prueba para el slider del inicio.
@@ -30,13 +30,13 @@ export const productosDestacados: Producto[] = [
   },
   {
     _id: '3',
-    nombre: 'Conjunto top y calza',
-    descripcion: 'Top deportivo y calza de tiro alto, de secado rápido.',
+    nombre: 'Remera técnica Dry',
+    descripcion: 'Remera liviana de secado rápido.',
     categoria: 'Ropa deportiva',
-    precio: 45900,
+    precio: 24500,
     stock: 2,
     destacado: true,
-    imagen: conjuntoTopCalza,
+    imagen: remeraAzul,
   },
   {
     _id: '4',
