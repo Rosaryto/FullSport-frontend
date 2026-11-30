@@ -218,11 +218,11 @@ const RegisterModal = ({
   if (!isOpen) return null;
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-negro/90 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-110 flex items-center justify-center overflow-y-auto bg-negro/90 p-3 backdrop-blur-sm sm:p-5"
       onClick={handleClose}
     >
       <div
-        className="relative my-auto max-h-[92dvh] w-full max-w-[660px] overflow-y-auto overscroll-contain rounded-2xl border border-[#303030] bg-negro shadow-2xl sm:max-h-[min(660px,88dvh)]"
+        className="relative my-auto max-h-[92dvh] w-full max-w-165 overflow-y-auto overscroll-contain rounded-2xl border border-[#303030] bg-negro shadow-2xl sm:max-h-[min(660px,88dvh)]"
         onClick={(event) => event.stopPropagation()}
         style={{ fontFamily: "'Inter', sans-serif" }}
       >
