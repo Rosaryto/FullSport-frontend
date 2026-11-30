@@ -5,6 +5,7 @@ import logoDataFiscal from '../../assets/data-fiscal.jpg';
 import { FaInstagram, FaFacebookF, FaWhatsapp } from 'react-icons/fa';
 import { Link } from 'react-router';
 import type { MouseEvent, ReactNode } from 'react';
+import { canalesContacto } from '../../helpers/contactoTienda';
 
 interface EnlacePie {
   texto: string;
@@ -17,9 +18,6 @@ interface PieColumna {
   enlaces: EnlacePie[];
 }
 
-const email = import.meta.env.VITE_FULLSPORT_EMAIL?.trim();
-const telefono = import.meta.env.VITE_FULLSPORT_TELEFONO?.trim();
-const direccion = import.meta.env.VITE_FULLSPORT_DIRECCION?.trim();
 const qrFiscalComercio = import.meta.env.VITE_FULLSPORT_DATA_FISCAL_QR?.trim();
 const redes = [
   { texto: 'Instagram', Icono: FaInstagram, externo: import.meta.env.VITE_FULLSPORT_INSTAGRAM?.trim() },
@@ -40,11 +38,14 @@ const COLUMNAS: PieColumna[] = [
     { texto: 'Cambios y devoluciones', ruta: '/ayuda?tema=cambios-y-devoluciones' },
     { texto: 'Preguntas frecuentes', ruta: '/ayuda?tema=preguntas-frecuentes' },
   ] },
-  { titulo: 'Contacto', enlaces: [
-    { texto: email || 'Correo electrónico', ruta: '/contacto', externo: email && `mailto:${email}` },
-    { texto: telefono || 'Teléfono', ruta: '/contacto', externo: telefono && `tel:${telefono.replace(/[^+\d]/g, '')}` },
-    { texto: direccion || 'Dirección', ruta: '/contacto', externo: direccion && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}` },
-  ] },
+  { titulo: 'Contacto', enlaces: canalesContacto
+    .filter(({ id }) => id !== 'whatsapp')
+    .map(({ titulo, valor, enlace }) => ({
+      texto: valor || titulo,
+      ruta: '/contacto',
+      externo: enlace,
+    })),
+  },
 ];
 
 const irArriba = (evento: MouseEvent<HTMLAnchorElement>) => {
