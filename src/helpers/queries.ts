@@ -9,15 +9,17 @@ export const listarProductos = async (
   pagina = 1,
   limite = 15,
   termino = '',
-  categoria = ''
+  categoria = '',
+  signal?: AbortSignal
 ) => {
   try {
     const respuesta = await fetch(
-      `${urlProductos}?pagina=${pagina}&limite=${limite}&termino=${termino}&categoria=${categoria}`
+      `${urlProductos}?pagina=${pagina}&limite=${limite}&termino=${encodeURIComponent(termino)}&categoria=${encodeURIComponent(categoria)}`,
+      { signal }
     );
     return respuesta;
   } catch (error) {
-    console.error(error);
+    if (!signal?.aborted) console.error(error);
   }
 };
 

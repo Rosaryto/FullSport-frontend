@@ -17,6 +17,7 @@ import {
 
 import logo from "../../assets/logo-fullsport-animado.svg";
 import { useAppContext } from "../../context/AppContext";
+import { useFavoritos } from "../../context/FavoritosContext";
 import { useAuth } from "../../context/AuthContext.tsx";
 import { whatsappContacto } from "../../helpers/contactoTienda";
 
@@ -28,7 +29,8 @@ interface MenuProps {
 }
 
 const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
-  const { cantidadFavoritos, cantidadCarrito } = useAppContext();
+  const { cantidadCarrito } = useAppContext();
+  const cantidadFavoritos = useFavoritos().productos.length;
   const { isAuthenticated, user, logout } = useAuth();
 
   const [buscadorAbierto, setBuscadorAbierto] = useState(false);

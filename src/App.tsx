@@ -10,6 +10,7 @@ import {
   useNavigate,
 } from "react-router";
 import { AppContext } from "./context/AppContext";
+import { FavoritosProvider } from "./context/FavoritosContext";
 import Menu from "./components/shared/Menu";
 import Footer from "./components/shared/Footer";
 import PantallaCarga from "./components/shared/PantallaCarga";
@@ -39,7 +40,6 @@ function AppContent() {
   const navigate = useNavigate();
 
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
-  const [cantidadFavoritos, setCantidadFavoritos] = useState(0);
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
   const [isLoginOpen, setIsLoginOpen] = useState(true);
 
@@ -65,14 +65,11 @@ function AppContent() {
   return (
     <AppContext.Provider
       value={{
-        cantidadFavoritos,
-        setCantidadFavoritos,
         cantidadCarrito,
         setCantidadCarrito,
       }}
     >
-      {/* Los contadores llegan al Navbar por AppContext (useAppContext);
-          acá solo se pasan las acciones de sesión. Se navega a "/" para
+      {/* Acá solo se pasan las acciones de sesión. Se navega a "/" para
           que los modales puedan abrirse desde las páginas de acceso público. */}
       <Menu
         onOpenLogin={() => {
@@ -153,7 +150,9 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <AppContent />
+        <FavoritosProvider>
+          <AppContent />
+        </FavoritosProvider>
       </BrowserRouter>
     </AuthProvider>
   );
