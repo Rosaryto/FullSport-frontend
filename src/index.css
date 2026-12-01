@@ -39,3 +39,40 @@ body {
     animation: none;
   }
 }
+
+/* Inicio: la cinta lima de categorías corre hacia la izquierda sin cortes */
+.cinta-movimiento {
+  animation: cinta 25s linear infinite;
+}
+
+@keyframes cinta {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Inicio: cada producto del slider aparece suave */
+.aparecer {
+  animation: aparecer 0.5s ease-out;
+}
+
+@keyframes aparecer {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinta-movimiento,
+  .aparecer {
+    animation: none;
+  }
+}
