@@ -18,6 +18,7 @@ import {
 import logo from "../../assets/logo-fullsport-animado.svg";
 import { useAppContext } from "../../context/AppContext";
 import { useAuth } from "../../context/AuthContext.tsx";
+import { whatsappContacto } from "../../helpers/contactoTienda";
 
 // P01 · Header, navegación y menú móvil · Rosario
 
@@ -64,7 +65,9 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
         <div className="hidden md:flex items-center gap-5 text-white">
           <a href="#" aria-label="Instagram" className="opacity-75 hover:opacity-100"><FaInstagram size={20} /></a>
           <a href="#" aria-label="Facebook" className="opacity-75 hover:opacity-100"><FaFacebookF size={18} /></a>
-          <a href="#" aria-label="WhatsApp" className="opacity-75 hover:opacity-100"><FaWhatsapp size={20} /></a>
+          {whatsappContacto && (
+            <a href={whatsappContacto} aria-label="WhatsApp" className="opacity-75 hover:opacity-100"><FaWhatsapp size={20} /></a>
+          )}
 
           {buscadorAbierto ? (
             <form onSubmit={buscar} className="flex items-center gap-2 bg-zinc-900 border border-lima rounded-full px-4 py-2 w-80">
@@ -197,7 +200,7 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
           <div className="flex gap-4 mt-3">
             <a href="#" aria-label="Instagram"><FaInstagram size={22} /></a>
             <a href="#" aria-label="Facebook"><FaFacebookF size={20} /></a>
-            <a href="#" aria-label="WhatsApp"><FaWhatsapp size={22} /></a>
+            {whatsappContacto && <a href={whatsappContacto} aria-label="WhatsApp"><FaWhatsapp size={22} /></a>}
           </div>
         </div>
       )}
@@ -235,7 +238,9 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
               {cantidadCarrito}
             </span>
           </Link>
-          <Link to="/ayuda" aria-label="Ayuda"><FaRegQuestionCircle size={22} /></Link>
+          <NavLink to="/ayuda" className="flex min-h-11 items-center gap-2 text-sm font-semibold hover:text-lima aria-[current=page]:text-lima">
+            <FaRegQuestionCircle size={20} aria-hidden="true" /> Ayuda
+          </NavLink>
 
           {/* Sesión en escritorio: Ingresar/Registrarse o usuario + rol + logout */}
           {!isAuthenticated ? (

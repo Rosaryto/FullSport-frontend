@@ -43,9 +43,9 @@ function AppContent() {
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
   const [isLoginOpen, setIsLoginOpen] = useState(true);
 
-  // En la ruta de recuperación el login nunca se muestra (aunque
-  // isLoginOpen siga en true): se deriva, sin tocar el estado.
-  const enRecuperacion = location.pathname === RUTA_RECUPERACION;
+  const rutaActual = location.pathname.toLowerCase().replace(/\/+$/, "");
+  const enAtencion = rutaActual === "/contacto" || rutaActual === "/ayuda";
+  const rutaPublicaSinModal = enAtencion || rutaActual === RUTA_RECUPERACION.toLowerCase();
 
   // SESIÓN → MODALES
   // Cambios de sesión durante el render (patrón "adjusting state when
@@ -58,7 +58,7 @@ function AppContent() {
     setIsRegisterOpen(false);
   }
 
-  if (isLoading) {
+  if (isLoading && !enAtencion) {
     return <PantallaCarga texto="Cargando FULL SPORT..." />;
   }
 
@@ -73,7 +73,7 @@ function AppContent() {
     >
       {/* Los contadores llegan al Navbar por AppContext (useAppContext);
           acá solo se pasan las acciones de sesión. Se navega a "/" para
-          que los modales no queden suprimidos en /RecuperarPassword. */}
+          que los modales puedan abrirse desde las páginas de acceso público. */}
       <Menu
         onOpenLogin={() => {
           navigate("/");
@@ -123,7 +123,7 @@ function AppContent() {
       {!isAuthenticated && (
         <>
           <LoginModal
-            isOpen={isLoginOpen && !enRecuperacion}
+            isOpen={isLoginOpen && !rutaPublicaSinModal}
             onClose={() => setIsLoginOpen(false)}
             onOpenRegister={() => {
               setIsLoginOpen(false);
@@ -137,7 +137,7 @@ function AppContent() {
           />
 
           <RegisterModal
-            isOpen={isRegisterOpen}
+            isOpen={isRegisterOpen && !rutaPublicaSinModal}
             onClose={() => setIsRegisterOpen(false)}
             onOpenLogin={() => {
               setIsRegisterOpen(false);
