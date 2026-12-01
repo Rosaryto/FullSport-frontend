@@ -54,7 +54,8 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
   return (
     <>
       {/* ENCABEZADO */}
-      <header className="bg-negro px-4 md:px-6 lg:px-16 py-4 flex items-center justify-between">
+      <header className="bg-negro">
+        <div className="mx-auto max-w-7xl px-4 md:px-6 lg:px-16 py-4 flex items-center justify-between">
         <Link to="/" aria-label="FullSport, inicio">
           <img src={logo} alt="FullSport" className="h-8 md:h-10" />
         </Link>
@@ -105,6 +106,7 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
           >
             {menuAbierto ? <FiX size={22} /> : <FiMenu size={22} />}
           </button>
+        </div>
         </div>
       </header>
 
@@ -206,7 +208,8 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
           flex-wrap: si el contenido no entra (p. ej. admin con
           Administración), el grupo de la derecha pasa a una segunda
           línea en lugar de desbordar. */}
-      <nav className="hidden md:flex sticky top-0 z-10 bg-negro border-t border-zinc-800 px-6 lg:px-16 items-center justify-between flex-wrap gap-y-1">
+      <nav className="hidden md:block sticky top-0 z-10 bg-negro border-t border-zinc-800">
+        <div className="mx-auto max-w-7xl px-6 lg:px-16 flex items-center justify-between flex-wrap gap-y-1">
         <div className="flex gap-4 lg:gap-10">
           <NavLink to="/" className={estiloLink} end>Inicio</NavLink>
           <a href="/#destacados" className="py-4 uppercase text-sm font-semibold tracking-wider text-gris hover:text-white">Destacado</a>
@@ -280,6 +283,7 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
               </button>
             </div>
           )}
+        </div>
         </div>
       </nav>
     </>
