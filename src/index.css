@@ -40,7 +40,7 @@ body {
   }
 }
 
-/* Inicio: la cinta lima de categor?as corre hacia la izquierda sin cortes */
+/* Inicio: la cinta lima de categorías corre hacia la izquierda sin cortes */
 .cinta-movimiento {
   animation: cinta 25s linear infinite;
 }

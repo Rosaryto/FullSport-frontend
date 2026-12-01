@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { FiCheck, FiHeart, FiPackage } from 'react-icons/fi';
+import Swal from 'sweetalert2';
+import { useAuth } from '../../context/AuthContext';
+import { useFavoritos } from '../../context/FavoritosContext';
 import { cargarPaginaCatalogo } from '../../helpers/catalogo';
 
 const precioARS = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
@@ -12,8 +16,9 @@ const obtenerLimite = () => {
 const GrillaProductos = () => {
   const [limite, setLimite] = useState(obtenerLimite);
   const [pagina, setPagina] = useState(1);
-  const [favoritos, setFavoritos] = useState<ReadonlySet<string>>(() => new Set());
-  const [carrito, setCarrito] = useState<ReadonlySet<string>>(() => new Set());
+  const favoritos = useFavoritos();
+  const { isAuthenticated } = useAuth();
+  const [carrito, setCarrito] = useState(() => new Set<string>());
 
   useEffect(() => {
     const actualizarLimite = () => {
@@ -27,13 +32,6 @@ const GrillaProductos = () => {
     return () => window.removeEventListener('resize', actualizarLimite);
   }, [limite]);
 
-  const alternarFavorito = (id: string) => {
-    setFavoritos((actuales) => {
-      const siguientes = new Set(actuales);
-      if (!siguientes.delete(id)) siguientes.add(id);
-      return siguientes;
-    });
-  };
   const [intento, setIntento] = useState(0);
   const [resultado, setResultado] = useState<
     { pagina: number; limite: number; intento: number; datos: Awaited<ReturnType<typeof cargarPaginaCatalogo>> | null }
@@ -62,13 +60,19 @@ const GrillaProductos = () => {
     : undefined;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-8" aria-labelledby="titulo-productos" aria-busy={datos === undefined}>
+    <section id="productos" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-8 sm:px-8" aria-labelledby="titulo-productos" aria-busy={datos === undefined}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
         <h2 id="titulo-productos" className="font-titulo text-3xl uppercase sm:text-4xl">Productos</h2>
         {datos && datos.total > 0 && (
           <p className="text-sm text-negro/70">Mostrando {datos.productos.length} de {datos.total} productos</p>
         )}
       </div>
+      {favoritos.error && (
+        <div className="mb-4">
+          <p role="alert" className="text-sm text-red-800">{favoritos.error}</p>
+          <button type="button" onClick={favoritos.recargar} className="text-sm underline">Recargar favoritos</button>
+        </div>
+      )}
       {datos === undefined && <p role="status">Cargando productos…</p>}
       {datos === null && (
         <div role="alert">
@@ -84,7 +88,7 @@ const GrillaProductos = () => {
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-5">
             {datos.productos.map((producto) => {
               const enCarrito = carrito.has(producto._id);
-              const esFavorito = favoritos.has(producto._id);
+              const esFavorito = favoritos.productos.some(({ _id }) => _id === producto._id);
               const agotado = producto.stock === 0;
               const stockBajo = producto.stock > 0 && producto.stock <= 3;
               const textoStock = agotado ? 'Sin stock' : stockBajo ? `Quedan ${producto.stock}` : 'En stock';
@@ -104,13 +108,24 @@ const GrillaProductos = () => {
                     type="button"
                     aria-label={`Favorito: ${producto.nombre}`}
                     aria-pressed={esFavorito}
-                    className="absolute top-2 right-2 grid size-11 place-items-center rounded-full border border-black/10 bg-white text-negro aria-pressed:bg-lima"
-                    onClick={() => alternarFavorito(producto._id)}
+                    disabled={favoritos.cargando || favoritos.guardando}
+                    className="absolute top-2 right-2 z-10 grid size-11 place-items-center rounded-full border border-black/10 bg-white text-negro disabled:opacity-60 aria-pressed:bg-lima"
+                    onClick={() => {
+                      if (!isAuthenticated) {
+                        void Swal.fire({ text: 'Iniciá sesión para guardar favoritos.', icon: 'info' });
+                        return;
+                      }
+                      void favoritos.cambiarFavorito({ ...producto, imagen: producto.imagen ?? '' });
+                    }}
                   >
                     {esFavorito ? <FiCheck aria-hidden="true" /> : <FiHeart aria-hidden="true" />}
                   </button>
                   <div className="flex flex-1 flex-col gap-2 p-3">
-                    <h3 className="break-words text-base leading-tight font-extrabold text-negro">{producto.nombre}</h3>
+                    <h3 className="break-words text-base leading-tight font-extrabold text-negro">
+                      <Link to={`/producto/${encodeURIComponent(producto._id)}`} className="after:absolute after:inset-0 focus-visible:underline">
+                        {producto.nombre}
+                      </Link>
+                    </h3>
                     <p className="text-xs text-negro/65">{producto.categoria}</p>
                     <p className="mt-auto font-extrabold">{precioARS.format(producto.precio)}</p>
                     <button
@@ -118,7 +133,7 @@ const GrillaProductos = () => {
                       aria-label={`${textoCompra}: ${producto.nombre}`}
                       aria-disabled={enCarrito || agotado}
                       disabled={agotado}
-                      className="flex min-h-11 items-center justify-center gap-1 rounded-md bg-negro px-2 text-sm font-semibold text-white aria-disabled:bg-lima aria-disabled:text-negro disabled:bg-hueso disabled:text-negro/60"
+                      className="relative z-10 flex min-h-11 items-center justify-center gap-1 rounded-md bg-negro px-2 text-sm font-semibold text-white aria-disabled:bg-lima aria-disabled:text-negro disabled:bg-hueso disabled:text-negro/60"
                       onClick={() => { if (!enCarrito && !agotado) setCarrito((actual) => new Set([...actual, producto._id])); }}
                     >
                       {!agotado && enCarrito && <FiCheck aria-hidden="true" />}

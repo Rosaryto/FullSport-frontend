@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext.tsx";
 import LoginModal from "./auth/LoginModal.tsx";
 import RegisterModal from "./auth/RegisterModal.tsx";
@@ -10,7 +10,7 @@ import {
   useNavigate,
 } from "react-router";
 import { AppContext } from "./context/AppContext";
-import type { ProductoCatalogo } from "./helpers/catalogo";
+import { FavoritosProvider } from "./context/FavoritosContext";
 import Menu from "./components/shared/Menu";
 import Footer from "./components/shared/Footer";
 import PantallaCarga from "./components/shared/PantallaCarga";
@@ -34,46 +34,18 @@ import ProtectorAdmin from "./components/routes/ProtectorAdmin";
 
 const RUTA_RECUPERACION = "/RecuperarPassword";
 
-const CLAVE_FAVORITOS = "fullsport:favoritos";
-
-function leerFavoritos(): ProductoCatalogo[] {
-  try {
-    const guardados: unknown = JSON.parse(localStorage.getItem(CLAVE_FAVORITOS) ?? "[]");
-    return Array.isArray(guardados) ? guardados.filter(
-      (producto) => typeof producto?._id === "string" && typeof producto.nombre === "string" &&
-        typeof producto.precio === "number",
-    ) : [];
-  } catch {
-    return [];
-  }
-}
-
 function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
-  const [favoritos, setFavoritos] = useState(leerFavoritos);
-  const alternarFavorito = (producto: ProductoCatalogo) => {
-    setFavoritos((actuales) => actuales.some(({ _id }) => _id === producto._id)
-      ? actuales.filter(({ _id }) => _id !== producto._id)
-      : [...actuales, producto]);
-  };
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(CLAVE_FAVORITOS, JSON.stringify(favoritos));
-    } catch {
-      // Los favoritos siguen disponibles durante esta visita.
-    }
-  }, [favoritos]);
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
   const [isLoginOpen, setIsLoginOpen] = useState(true);
 
-  // En la ruta de recuperación el login nunca se muestra (aunque
-  // isLoginOpen siga en true): se deriva, sin tocar el estado.
-  const enRecuperacion = location.pathname === RUTA_RECUPERACION;
+  const rutaActual = location.pathname.toLowerCase().replace(/\/+$/, "");
+  const enAtencion = rutaActual === "/contacto" || rutaActual === "/ayuda";
+  const rutaPublicaSinModal = enAtencion || rutaActual === RUTA_RECUPERACION.toLowerCase();
 
   // SESIÓN → MODALES
   // Cambios de sesión durante el render (patrón "adjusting state when
@@ -86,23 +58,19 @@ function AppContent() {
     setIsRegisterOpen(false);
   }
 
-  if (isLoading) {
+  if (isLoading && !enAtencion) {
     return <PantallaCarga texto="Cargando FULL SPORT..." />;
   }
 
   return (
     <AppContext.Provider
       value={{
-        favoritos,
-        cantidadFavoritos: favoritos.length,
-        alternarFavorito,
         cantidadCarrito,
         setCantidadCarrito,
       }}
     >
-      {/* Los contadores llegan al Navbar por AppContext (useAppContext);
-          acá solo se pasan las acciones de sesión. Se navega a "/" para
-          que los modales no queden suprimidos en /RecuperarPassword. */}
+      {/* Acá solo se pasan las acciones de sesión. Se navega a "/" para
+          que los modales puedan abrirse desde las páginas de acceso público. */}
       <Menu
         onOpenLogin={() => {
           navigate("/");
@@ -152,7 +120,7 @@ function AppContent() {
       {!isAuthenticated && (
         <>
           <LoginModal
-            isOpen={isLoginOpen && !enRecuperacion}
+            isOpen={isLoginOpen && !rutaPublicaSinModal}
             onClose={() => setIsLoginOpen(false)}
             onOpenRegister={() => {
               setIsLoginOpen(false);
@@ -166,7 +134,7 @@ function AppContent() {
           />
 
           <RegisterModal
-            isOpen={isRegisterOpen}
+            isOpen={isRegisterOpen && !rutaPublicaSinModal}
             onClose={() => setIsRegisterOpen(false)}
             onOpenLogin={() => {
               setIsRegisterOpen(false);
@@ -182,7 +150,9 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <AppContent />
+        <FavoritosProvider>
+          <AppContent />
+        </FavoritosProvider>
       </BrowserRouter>
     </AuthProvider>
   );
