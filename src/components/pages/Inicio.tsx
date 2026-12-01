@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import SliderDestacados from './inicio/SliderDestacados';
 import CintaCategorias from './inicio/CintaCategorias';
+import BannerPublicidad from './inicio/BannerPublicidad';
+import CategoriasInicio from './inicio/CategoriasInicio';
 
 const Inicio = () => {
   const { hash, key } = useLocation();
@@ -16,7 +18,8 @@ const Inicio = () => {
       <SliderDestacados />
       <CintaCategorias />
       {/* P03 · Grilla de productos y paginación */}
-      {/* P04 · Categorías y publicidad */}
+      <BannerPublicidad />
+      <CategoriasInicio />
     </main>
   );
 };
