@@ -54,14 +54,19 @@ const DetalleProducto = () => {
   const [esFavorito, setEsFavorito] = useState(false);
 
   const cargarRelacionados = async (actual: ProductoDetalle) => {
-    const respuesta = await listarProductos(1, 5, '', idCategoria(actual));
-    if (respuesta && respuesta.status === 200) {
-      const datos = await respuesta.json();
-      const otros = datos.productos.filter((item: Producto) => item._id !== actual._id);
-      setRelacionados(otros.slice(0, 4));
-    } else {
-      setRelacionados(productosDestacados.filter((item) => item._id !== actual._id));
+    let lista: Producto[] = [];
+    try {
+      const respuesta = await listarProductos(1, 5, '', idCategoria(actual));
+      if (respuesta && respuesta.status === 200) {
+        const datos = await respuesta.json();
+        lista = datos.productos;
+      }
+    } catch (error) {
+      console.error(error);
     }
+    // Si el backend no devolvió nada, usamos los productos de prueba
+    if (lista.length === 0) lista = productosDestacados;
+    setRelacionados(lista.filter((item) => item._id !== actual._id).slice(0, 4));
   };
 
   const cargarProducto = async () => {
@@ -70,11 +75,16 @@ const DetalleProducto = () => {
     setEsFavorito(false);
 
     let encontrado: ProductoDetalle | null = null;
-    const respuesta = await obtenerProducto(id ?? '');
-    if (respuesta && respuesta.status === 200) {
-      encontrado = await respuesta.json();
-    } else {
-      // Mientras el backend no tenga productos cargados, usamos los de prueba
+    try {
+      const respuesta = await obtenerProducto(id ?? '');
+      if (respuesta && respuesta.status === 200) {
+        encontrado = await respuesta.json();
+      }
+    } catch (error) {
+      console.error(error);
+    }
+    // Mientras el backend no tenga productos cargados, usamos los de prueba
+    if (!encontrado) {
       encontrado = productosDestacados.find((item) => item._id === id) ?? null;
     }
 
