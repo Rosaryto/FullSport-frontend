@@ -4,6 +4,8 @@ import Swal from 'sweetalert2';
 import { FiHeart, FiMinus, FiPlus } from 'react-icons/fi';
 import { listarProductos, obtenerProducto } from '../../helpers/queries';
 import type { Producto } from '../../interfaces/Producto';
+import { useAuth } from '../../context/AuthContext';
+import { useFavoritos } from '../../context/FavoritosContext';
 import { useAppContext } from '../../context/AppContext';
 import { productosDestacados } from '../../datosProductosPrueba/productosDestacados';
 import { ENVIO_GRATIS_DESDE, STOCK_BAJO } from '../../datosProductosCarrito/ProductoCarrito';
@@ -44,14 +46,14 @@ const TarjetaRelacionado = ({ producto }: { producto: Producto }) => {
 
 const DetalleProducto = () => {
   const { id } = useParams();
-  const { cantidadCarrito, setCantidadCarrito, cantidadFavoritos, setCantidadFavoritos } =
-    useAppContext();
+  const { cantidadCarrito, setCantidadCarrito } = useAppContext();
+  const { isAuthenticated } = useAuth();
+  const favoritos = useFavoritos();
 
   const [producto, setProducto] = useState<ProductoDetalle | null>(null);
   const [relacionados, setRelacionados] = useState<Producto[]>([]);
   const [cargando, setCargando] = useState(true);
   const [cantidad, setCantidad] = useState(1);
-  const [esFavorito, setEsFavorito] = useState(false);
 
   const cargarRelacionados = async (actual: ProductoDetalle) => {
     let lista: Producto[] = [];
@@ -72,7 +74,6 @@ const DetalleProducto = () => {
   const cargarProducto = async () => {
     setCargando(true);
     setCantidad(1);
-    setEsFavorito(false);
 
     let encontrado: ProductoDetalle | null = null;
     try {
@@ -119,10 +120,15 @@ const DetalleProducto = () => {
     });
   };
 
+  const favoritoDisponible = producto !== null && /^[a-f\d]{24}$/i.test(producto._id);
+  const esFavorito = favoritos.productos.some(({ _id }) => _id === producto?._id);
   const cambiarFavorito = () => {
-    // Solo cambia el corazón y el contador. Guardarlo en el backend es parte de P09.
-    setCantidadFavoritos(esFavorito ? cantidadFavoritos - 1 : cantidadFavoritos + 1);
-    setEsFavorito(!esFavorito);
+    if (!producto || !favoritoDisponible) return;
+    if (!isAuthenticated) {
+      void Swal.fire({ text: 'Iniciá sesión para guardar favoritos.', icon: 'info' });
+      return;
+    }
+    void favoritos.cambiarFavorito(producto);
   };
 
   if (cargando) {
@@ -237,6 +243,9 @@ const DetalleProducto = () => {
               <button
                 type="button"
                 onClick={cambiarFavorito}
+                aria-pressed={esFavorito}
+                disabled={!favoritoDisponible || favoritos.cargando || favoritos.guardando}
+                title={favoritoDisponible ? undefined : 'Este producto no está disponible para guardar'}
                 className={`flex items-center justify-center gap-2 rounded-full border px-6 py-4 font-semibold transition ${
                   esFavorito ? 'border-coral text-coral' : 'border-negro hover:bg-white'
                 }`}
@@ -244,6 +253,12 @@ const DetalleProducto = () => {
                 <FiHeart className={esFavorito ? 'fill-coral' : ''} />
                 Favorito
               </button>
+              {favoritos.error && (
+                <div>
+                  <p role="alert" className="text-sm text-red-800">{favoritos.error}</p>
+                  <button type="button" onClick={favoritos.recargar} className="text-sm underline">Recargar favoritos</button>
+                </div>
+              )}
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-3 text-xs md:text-sm">

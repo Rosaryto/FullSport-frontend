@@ -16,6 +16,7 @@ import {
 } from "react-icons/fi";
 
 import logo from "../../assets/logo-fullsport-animado.svg";
+import { useFavoritos } from '../../context/FavoritosContext';
 import { useAppContext } from "../../context/AppContext";
 import { useAuth } from "../../context/AuthContext.tsx";
 import { whatsappContacto } from "../../helpers/contactoTienda";
@@ -28,7 +29,9 @@ interface MenuProps {
 }
 
 const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
-  const { cantidadFavoritos, cantidadCarrito } = useAppContext();
+  const { cantidadCarrito } = useAppContext();
+  const { productos } = useFavoritos();
+  const cantidadFavoritos = productos.length;
   const { isAuthenticated, user, logout } = useAuth();
 
   const [buscadorAbierto, setBuscadorAbierto] = useState(false);
@@ -238,9 +241,7 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
               {cantidadCarrito}
             </span>
           </Link>
-          <NavLink to="/ayuda" className="flex min-h-11 items-center gap-2 text-sm font-semibold hover:text-lima aria-[current=page]:text-lima">
-            <FaRegQuestionCircle size={20} aria-hidden="true" /> Ayuda
-          </NavLink>
+          <Link to="/ayuda" aria-label="Ayuda"><FaRegQuestionCircle size={22} /></Link>
 
           {/* Sesión en escritorio: Ingresar/Registrarse o usuario + rol + logout */}
           {!isAuthenticated ? (
