@@ -9,8 +9,8 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
-import { FavoritosProvider } from "./context/FavoritosContext";
 import { AppContext } from "./context/AppContext";
+import { FavoritosProvider } from "./context/FavoritosContext";
 import Menu from "./components/shared/Menu";
 import Footer from "./components/shared/Footer";
 import PantallaCarga from "./components/shared/PantallaCarga";
@@ -43,7 +43,9 @@ function AppContent() {
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
   const [isLoginOpen, setIsLoginOpen] = useState(true);
 
-  const enRecuperacion = location.pathname === RUTA_RECUPERACION;
+  const rutaActual = location.pathname.toLowerCase().replace(/\/+$/, "");
+  const enAtencion = rutaActual === "/contacto" || rutaActual === "/ayuda";
+  const rutaPublicaSinModal = enAtencion || rutaActual === RUTA_RECUPERACION.toLowerCase();
 
   // SESIÓN → MODALES
   // Cambios de sesión durante el render (patrón "adjusting state when
@@ -56,102 +58,101 @@ function AppContent() {
     setIsRegisterOpen(false);
   }
 
-  if (isLoading) {
+  if (isLoading && !enAtencion) {
     return <PantallaCarga texto="Cargando FULL SPORT..." />;
   }
 
   return (
-    <FavoritosProvider>
-      <AppContext.Provider
-        value={{
-          cantidadCarrito,
-          setCantidadCarrito,
+    <AppContext.Provider
+      value={{
+        cantidadCarrito,
+        setCantidadCarrito,
+      }}
+    >
+      {/* Acá solo se pasan las acciones de sesión. Se navega a "/" para
+          que los modales puedan abrirse desde las páginas de acceso público. */}
+      <Menu
+        onOpenLogin={() => {
+          navigate("/");
+          setIsRegisterOpen(false);
+          setIsLoginOpen(true);
         }}
-      >
-        {/* Los contadores llegan al Navbar por AppContext (useAppContext);
-            acá solo se pasan las acciones de sesión. Se navega a "/" para
-            que los modales no queden suprimidos en /RecuperarPassword. */}
-        <Menu
-          onOpenLogin={() => {
-            navigate("/");
-            setIsRegisterOpen(false);
-            setIsLoginOpen(true);
-          }}
-          onOpenRegister={() => {
-            navigate("/");
-            setIsLoginOpen(false);
-            setIsRegisterOpen(true);
-          }}
-        />
-        <Routes>
-          <Route path="/" element={<Inicio />} />
-          <Route path="/producto/:id" element={<DetalleProducto />} />
-          <Route path="/carrito" element={<Carrito />} />
-          <Route path="/favoritos" element={<Favoritos />} />
-          <Route path="/busqueda" element={<Busqueda />} />
-          <Route
-            path={RUTA_RECUPERACION}
-            element={
-              <RecuperarPassword
-                onBackToLogin={() => {
-                  navigate("/");
-                  setIsLoginOpen(true);
-                  setIsRegisterOpen(false);
-                }}
-              />
-            }
-          />
-          <Route path="/contacto" element={<Contacto />} />
-          <Route path="/ayuda" element={<Ayuda />} />
-          <Route path="/pago-exitoso" element={<PagoExitoso />} />
-          <Route path="/pago-fallido" element={<PagoFallido />} />
-          <Route path="/administrador" element={<ProtectorAdmin />}>
-            <Route element={<PanelAdmin />}>
-              <Route index element={<Administrador />} />
-              <Route path="crear" element={<FormularioProducto />} />
-              <Route path="editar/:id" element={<FormularioProducto />} />
-              <Route path="categorias" element={<AdminCategorias />} />
-              <Route path="usuarios" element={<AdminUsuarios />} />
-            </Route>
-          </Route>
-          <Route path="*" element={<Error404 />} />
-        </Routes>
-        <Footer />
-        {!isAuthenticated && (
-          <>
-            <LoginModal
-              isOpen={isLoginOpen && !enRecuperacion}
-              onClose={() => setIsLoginOpen(false)}
-              onOpenRegister={() => {
-                setIsLoginOpen(false);
-                setIsRegisterOpen(true);
-              }}
-              onForgotPassword={() => {
-                setIsLoginOpen(false);
-                setIsRegisterOpen(false);
-                navigate(RUTA_RECUPERACION);
-              }}
-            />
-
-            <RegisterModal
-              isOpen={isRegisterOpen}
-              onClose={() => setIsRegisterOpen(false)}
-              onOpenLogin={() => {
-                setIsRegisterOpen(false);
+        onOpenRegister={() => {
+          navigate("/");
+          setIsLoginOpen(false);
+          setIsRegisterOpen(true);
+        }}
+      />
+      <Routes>
+        <Route path="/" element={<Inicio />} />
+        <Route path="/producto/:id" element={<DetalleProducto />} />
+        <Route path="/carrito" element={<Carrito />} />
+        <Route path="/favoritos" element={<Favoritos />} />
+        <Route path="/busqueda" element={<Busqueda />} />
+        <Route
+          path={RUTA_RECUPERACION}
+          element={
+            <RecuperarPassword
+              onBackToLogin={() => {
+                navigate("/");
                 setIsLoginOpen(true);
+                setIsRegisterOpen(false);
               }}
             />
-          </>
-        )}
-      </AppContext.Provider>
-    </FavoritosProvider>
+          }
+        />
+        <Route path="/contacto" element={<Contacto />} />
+        <Route path="/ayuda" element={<Ayuda />} />
+        <Route path="/pago-exitoso" element={<PagoExitoso />} />
+        <Route path="/pago-fallido" element={<PagoFallido />} />
+        <Route path="/administrador" element={<ProtectorAdmin />}>
+          <Route element={<PanelAdmin />}>
+            <Route index element={<Administrador />} />
+            <Route path="crear" element={<FormularioProducto />} />
+            <Route path="editar/:id" element={<FormularioProducto />} />
+            <Route path="categorias" element={<AdminCategorias />} />
+            <Route path="usuarios" element={<AdminUsuarios />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<Error404 />} />
+      </Routes>
+      <Footer />
+      {!isAuthenticated && (
+        <>
+          <LoginModal
+            isOpen={isLoginOpen && !rutaPublicaSinModal}
+            onClose={() => setIsLoginOpen(false)}
+            onOpenRegister={() => {
+              setIsLoginOpen(false);
+              setIsRegisterOpen(true);
+            }}
+            onForgotPassword={() => {
+              setIsLoginOpen(false);
+              setIsRegisterOpen(false);
+              navigate(RUTA_RECUPERACION);
+            }}
+          />
+
+          <RegisterModal
+            isOpen={isRegisterOpen && !rutaPublicaSinModal}
+            onClose={() => setIsRegisterOpen(false)}
+            onOpenLogin={() => {
+              setIsRegisterOpen(false);
+              setIsLoginOpen(true);
+            }}
+          />
+        </>
+      )}
+    </AppContext.Provider>
   );
 }
 function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <AppContent />
+        <FavoritosProvider>
+          <AppContent />
+        </FavoritosProvider>
       </BrowserRouter>
     </AuthProvider>
   );
