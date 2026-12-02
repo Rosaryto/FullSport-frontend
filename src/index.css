@@ -9,6 +9,8 @@
   --color-hueso: #f4f4f1;
   --color-coral: #ff5a36;
   --color-gris: #a1a1a6;
+  --color-blanco: #ffffff;
+  --color-borde-oscuro: #2c2c2f;
   --font-titulo: "Anton", sans-serif;
   --font-texto: "Inter", sans-serif;
 }
@@ -16,4 +18,61 @@
 body {
   font-family: var(--font-texto);
   background-color: var(--color-hueso);
+}
+
+/* Pantalla de carga: la parte lima de la barra va y viene */
+.barra-carga-relleno {
+  animation: barra-carga 1.4s ease-in-out infinite;
+}
+
+@keyframes barra-carga {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-carga-relleno {
+    animation: none;
+  }
+}
+
+/* Inicio: la cinta lima de categorías corre hacia la izquierda sin cortes */
+.cinta-movimiento {
+  animation: cinta 25s linear infinite;
+}
+
+@keyframes cinta {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Inicio: cada producto del slider aparece suave */
+.aparecer {
+  animation: aparecer 0.5s ease-out;
+}
+
+@keyframes aparecer {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinta-movimiento,
+  .aparecer {
+    animation: none;
+  }
 }
