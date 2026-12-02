@@ -87,7 +87,7 @@ const CategoriasInicio = () => {
                       {categoria.descripcion || 'Mirá todos los productos de esta categoría.'}
                     </p>
                     <Link
-                      to={`/busqueda?termino=${categoria.nombre}`}
+                      to={`/busqueda?categoria=${categoria._id}`}
                       className="w-fit whitespace-nowrap rounded-full border border-negro px-4 py-1.5 text-sm font-semibold hover:bg-negro hover:text-white"
                     >
                       Ver productos
