@@ -1,0 +1,43 @@
+
+
+const PASOS: string[] = ['Carrito', 'Envío', 'Pago con Mercado Pago'];
+
+interface PortadaProps {
+  cantidadProductos: number;
+}
+
+export default function Portada({ cantidadProductos }: PortadaProps) {
+  return (
+    <section className="bg-negro pb-7.5 pt-5 text-blanco md:pb-10 md:pt-6.5 md:px-16">
+      <div className="mx-auto w-full px-4">
+        <nav aria-label="breadcrumb">
+          <ol className="mb-4.5 flex gap-1.5 text-[0.68rem] text-gris">
+            <li><a href="#">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li className="text-lima" aria-current="page">Carrito</li>
+          </ol>
+        </nav>
+
+        <h1 className="mb-5.5 flex flex-wrap items-baseline gap-x-4 font-titulo text-[clamp(3rem,9vw,4.6rem)] font-normal uppercase leading-[0.95] text-hueso">
+          Tu carrito
+          <span className="text-[clamp(1.1rem,3vw,1.6rem)] text-lima">
+            {cantidadProductos} {cantidadProductos === 1 ? 'producto' : 'productos'}
+          </span>
+        </h1>
+
+        <ol className=" flex flex-wrap gap-2">
+          {PASOS.map((paso, i) => (
+            <li
+              key={paso}
+              className={`rounded-full border px-2.75 py-1.25 text-[0.66rem] font-semibold ${
+                i === 0 ? 'border-lima bg-lima text-negro' : 'border-[#3a3a3d] text-[#d4d4d6]'
+              }`}
+            >
+              {i + 1} · {paso}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}

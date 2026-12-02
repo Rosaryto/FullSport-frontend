@@ -96,7 +96,7 @@ const RegisterModal = ({
         setShowPassword(false);
         setShowConfirmPassword(false);
 
-        // Cuenta verificada: volvemos al login para que ingrese
+        // Cuenta verificada se vuelve al login para que ingrese
         // con sus credenciales recién confirmadas.
         onOpenLogin();
       } catch (error) {
@@ -218,11 +218,11 @@ const RegisterModal = ({
   if (!isOpen) return null;
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-[#0B0B0C]/90 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-110 flex items-center justify-center overflow-y-auto bg-negro/90 p-3 backdrop-blur-sm sm:p-5"
       onClick={handleClose}
     >
       <div
-        className="relative my-auto max-h-[92dvh] w-full max-w-[660px] overflow-y-auto overscroll-contain rounded-2xl border border-[#303030] bg-[#0B0B0C] shadow-2xl sm:max-h-[min(660px,88dvh)]"
+        className="relative my-auto max-h-[92dvh] w-full max-w-165 overflow-y-auto overscroll-contain rounded-2xl border border-[#303030] bg-negro shadow-2xl sm:max-h-[min(660px,88dvh)]"
         onClick={(event) => event.stopPropagation()}
         style={{ fontFamily: "'Inter', sans-serif" }}
       >
@@ -230,7 +230,7 @@ const RegisterModal = ({
         <button
           type="button"
           onClick={handleClose}
-          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#303030] text-[#A1A1A6] transition duration-300 hover:rotate-90 hover:border-[#D4FF3A] hover:text-[#D4FF3A] sm:right-4 sm:top-4"
+          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#303030] text-gris transition duration-300 hover:rotate-90 hover:border-lima hover:text-lima sm:right-4 sm:top-4"
           aria-label="Cerrar ventana"
         >
           <FiX size={19} />
@@ -246,16 +246,16 @@ const RegisterModal = ({
             />
           </div>
           {/* ESLOGAN */}
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#A1A1A6] sm:text-xs">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gris sm:text-xs">
             TU RENDIMIENTO COMIENZA AQUÍ
           </p>
           {/* SEPARADOR */}
-          <div className="mx-auto mt-2 h-1 w-12 rounded-full bg-[#D4FF3A]" />
+          <div className="mx-auto mt-2 h-1 w-12 rounded-full bg-lima" />
           {/* TÍTULO */}
-          <h2 className="mt-2 text-2xl font-bold uppercase tracking-wide text-white sm:text-3xl">
+          <h2 className="mt-2 text-2xl font-bold uppercase tracking-wide text-blanco sm:text-3xl">
             CREÁ TU CUENTA
           </h2>
-          <p className="mt-1 text-sm leading-relaxed text-[#A1A1A6] sm:text-base">
+          <p className="mt-1 text-sm leading-relaxed text-gris sm:text-base">
             Unite a FULL SPORT y llevá tu entrenamiento al siguiente nivel.
           </p>
         </div>
@@ -270,24 +270,24 @@ const RegisterModal = ({
             <div>
               <label
                 htmlFor="nombre"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#F4F4F1]"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-hueso"
               >
                 Nombre
               </label>
               <div
                 className={`flex min-w-0 items-center rounded-lg border bg-[#171717] transition duration-200 ${
                   errors.nombre
-                    ? "border-red-500"
-                    : "border-[#303030] focus-within:border-[#D4FF3A] focus-within:shadow-[0_0_12px_rgba(212,255,58,0.08)]"
+                    ? "border-coral"
+                    : "border-[#303030] focus-within:border-lima focus-within:shadow-[0_0_12px_rgba(212,255,58,0.08)]"
                 }`}
               >
-                <FiUser className="ml-3 shrink-0 text-[#A1A1A6]" size={18} />
+                <FiUser className="ml-3 shrink-0 text-gris" size={18} />
                 <input
                   id="nombre"
                   type="text"
                   autoComplete="given-name"
                   placeholder="Tu nombre"
-                  className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-[#77777D]"
+                  className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-blanco outline-none placeholder:text-[#77777D]"
                   {...register("nombre", {
                     required: "El nombre es obligatorio",
                     minLength: {
@@ -303,7 +303,7 @@ const RegisterModal = ({
               </div>
 
               {errors.nombre && (
-                <p className="mt-1 text-xs text-red-400">
+                <p className="mt-1 text-xs text-coral">
                   {errors.nombre.message}
                 </p>
               )}
@@ -312,25 +312,25 @@ const RegisterModal = ({
             <div>
               <label
                 htmlFor="apellido"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#F4F4F1]"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-hueso"
               >
                 Apellido
               </label>
               <div
                 className={`flex min-w-0 items-center rounded-lg border bg-[#171717] transition duration-200 ${
                   errors.apellido
-                    ? "border-red-500"
-                    : "border-[#303030] focus-within:border-[#D4FF3A] focus-within:shadow-[0_0_12px_rgba(212,255,58,0.08)]"
+                    ? "border-coral"
+                    : "border-[#303030] focus-within:border-lima focus-within:shadow-[0_0_12px_rgba(212,255,58,0.08)]"
                 }`}
               >
-                <FiUser className="ml-3 shrink-0 text-[#A1A1A6]" size={18} />
+                <FiUser className="ml-3 shrink-0 text-gris" size={18} />
 
                 <input
                   id="apellido"
                   type="text"
                   autoComplete="family-name"
                   placeholder="Tu apellido"
-                  className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-[#77777D]"
+                  className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-blanco outline-none placeholder:text-[#77777D]"
                   {...register("apellido", {
                     required: "El apellido es obligatorio",
                     minLength: {
@@ -345,7 +345,7 @@ const RegisterModal = ({
                 />
               </div>
               {errors.apellido && (
-                <p className="mt-1 text-xs text-red-400">
+                <p className="mt-1 text-xs text-coral">
                   {errors.apellido.message}
                 </p>
               )}
@@ -355,7 +355,7 @@ const RegisterModal = ({
           <div>
             <label
               htmlFor="register-email"
-              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#F4F4F1]"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-hueso"
             >
               Correo electrónico
             </label>
@@ -363,18 +363,18 @@ const RegisterModal = ({
             <div
               className={`flex min-w-0 items-center rounded-lg border bg-[#171717] transition duration-200 ${
                 errors.email
-                  ? "border-red-500"
-                  : "border-[#303030] focus-within:border-[#D4FF3A] focus-within:shadow-[0_0_12px_rgba(212,255,58,0.08)]"
+                  ? "border-coral"
+                  : "border-[#303030] focus-within:border-lima focus-within:shadow-[0_0_12px_rgba(212,255,58,0.08)]"
               }`}
             >
-              <FiMail className="ml-3 shrink-0 text-[#A1A1A6]" size={18} />
+              <FiMail className="ml-3 shrink-0 text-gris" size={18} />
 
               <input
                 id="register-email"
                 type="email"
                 autoComplete="email"
                 placeholder="correo@ejemplo.com"
-                className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-[#77777D]"
+                className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-blanco outline-none placeholder:text-[#77777D]"
                 {...register("email", {
                   required: "El correo electrónico es obligatorio",
                   pattern: {
@@ -385,7 +385,7 @@ const RegisterModal = ({
               />
             </div>
             {errors.email && (
-              <p className="mt-1 text-xs text-red-400">
+              <p className="mt-1 text-xs text-coral">
                 {errors.email.message}
               </p>
             )}
@@ -396,7 +396,7 @@ const RegisterModal = ({
             <div>
               <label
                 htmlFor="register-password"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#F4F4F1]"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-hueso"
               >
                 Contraseña
               </label>
@@ -404,18 +404,18 @@ const RegisterModal = ({
               <div
                 className={`flex min-w-0 items-center rounded-lg border bg-[#171717] transition duration-200 ${
                   errors.password
-                    ? "border-red-500"
-                    : "border-[#303030] focus-within:border-[#D4FF3A] focus-within:shadow-[0_0_12px_rgba(212,255,58,0.08)]"
+                    ? "border-coral"
+                    : "border-[#303030] focus-within:border-lima focus-within:shadow-[0_0_12px_rgba(212,255,58,0.08)]"
                 }`}
               >
-                <FiLock className="ml-3 shrink-0 text-[#A1A1A6]" size={18} />
+                <FiLock className="ml-3 shrink-0 text-gris" size={18} />
 
                 <input
                   id="register-password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
                   placeholder="Creá una contraseña"
-                  className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-[#77777D]"
+                  className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-blanco outline-none placeholder:text-[#77777D]"
                   {...register("password", {
                     required: "La contraseña es obligatoria",
                     minLength: {
@@ -432,13 +432,16 @@ const RegisterModal = ({
                       hasNumber: (value) =>
                         /[0-9]/.test(value) ||
                         "Debe contener al menos un número",
+                      hasSpecial: (value) =>
+                        /[^A-Za-z0-9\s]/.test(value) ||
+                        "Debe contener al menos un carácter especial",
                     },
                   })}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="mr-3 shrink-0 text-[#A1A1A6] transition hover:text-[#D4FF3A]"
+                  className="mr-3 shrink-0 text-gris transition hover:text-lima"
                   aria-label={
                     showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
                   }
@@ -447,37 +450,38 @@ const RegisterModal = ({
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1 text-xs text-red-400">
+                <p className="mt-1 text-xs text-coral">
                   {errors.password.message}
                 </p>
               )}
               <p className="mt-1 text-[10px] leading-relaxed text-[#77777D]">
-                Mínimo 8 caracteres, una mayúscula, una minúscula y un número.
+                Mínimo 8 caracteres, una mayúscula, una minúscula, un número y
+                un carácter especial.
               </p>
             </div>
             {/* CONFIRMAR CONTRASEÑA */}
             <div>
               <label
                 htmlFor="confirmPassword"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#F4F4F1]"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-hueso"
               >
                 Confirmar contraseña
               </label>
               <div
                 className={`flex min-w-0 items-center rounded-lg border bg-[#171717] transition duration-200 ${
                   errors.confirmPassword
-                    ? "border-red-500"
-                    : "border-[#303030] focus-within:border-[#D4FF3A] focus-within:shadow-[0_0_12px_rgba(212,255,58,0.08)]"
+                    ? "border-coral"
+                    : "border-[#303030] focus-within:border-lima focus-within:shadow-[0_0_12px_rgba(212,255,58,0.08)]"
                 }`}
               >
-                <FiLock className="ml-3 shrink-0 text-[#A1A1A6]" size={18} />
+                <FiLock className="ml-3 shrink-0 text-gris" size={18} />
 
                 <input
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   autoComplete="new-password"
                   placeholder="Repetí tu contraseña"
-                  className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-[#77777D]"
+                  className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-blanco outline-none placeholder:text-[#77777D]"
                   {...register("confirmPassword", {
                     required: "Tenés que confirmar tu contraseña",
                     validate: (value) =>
@@ -487,7 +491,7 @@ const RegisterModal = ({
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="mr-3 shrink-0 text-[#A1A1A6] transition hover:text-[#D4FF3A]"
+                  className="mr-3 shrink-0 text-gris transition hover:text-lima"
                   aria-label={
                     showConfirmPassword
                       ? "Ocultar contraseña"
@@ -502,7 +506,7 @@ const RegisterModal = ({
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="mt-1 text-xs text-red-400">
+                <p className="mt-1 text-xs text-coral">
                   {errors.confirmPassword.message}
                 </p>
               )}
@@ -514,7 +518,7 @@ const RegisterModal = ({
               <input
                 id="terms"
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#D4FF3A]"
+                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-lima"
                 {...register("terms", {
                   required: "Tenés que aceptar los términos y condiciones",
                 })}
@@ -522,7 +526,7 @@ const RegisterModal = ({
 
               <label
                 htmlFor="terms"
-                className="cursor-pointer text-xs leading-relaxed text-[#A1A1A6]"
+                className="cursor-pointer text-xs leading-relaxed text-gris"
               >
                 Acepto los términos y condiciones y la política de privacidad de
                 FULL SPORT.
@@ -530,7 +534,7 @@ const RegisterModal = ({
             </div>
 
             {errors.terms && (
-              <p className="mt-1 text-xs text-red-400">
+              <p className="mt-1 text-xs text-coral">
                 {errors.terms.message}
               </p>
             )}
@@ -540,21 +544,21 @@ const RegisterModal = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-full bg-[#D4FF3A] py-2.5 text-sm font-bold uppercase tracking-wide text-[#0B0B0C] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#E2FF75] hover:shadow-[0_6px_20px_rgba(212,255,58,0.18)] active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none"
+            className="w-full rounded-full bg-lima py-2.5 text-sm font-bold uppercase tracking-wide text-negro transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#E2FF75] hover:shadow-[0_6px_20px_rgba(212,255,58,0.18)] active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none"
           >
             {isSubmitting ? "Creando cuenta..." : "Crear cuenta"}
           </button>
 
           {/* VOLVER AL LOGIN */}
           <div className="border-t border-[#303030] pt-2 text-center">
-            <p className="text-xs text-[#A1A1A6] sm:text-sm">
+            <p className="text-xs text-gris sm:text-sm">
               ¿Ya tenés una cuenta?
             </p>
 
             <button
               type="button"
               onClick={handleLoginClick}
-              className="mt-1 text-sm font-bold uppercase tracking-wide text-[#D4FF3A] transition duration-200 hover:text-white"
+              className="mt-1 text-sm font-bold uppercase tracking-wide text-lima transition duration-200 hover:text-blanco"
             >
               Iniciar sesión
             </button>

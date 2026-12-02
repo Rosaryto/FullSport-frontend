@@ -1,5 +1,7 @@
-const API_URL = "http://localhost:3000/api/auth";
-const API_USUARIOS_URL = "http://localhost:3000/api/usuarios";
+const API_BASE_URL = import.meta.env.VITE_API_FULLSPORT;
+
+const API_URL = `${API_BASE_URL}/auth`;
+const API_USUARIOS_URL = `${API_BASE_URL}/usuarios`;
 
 // Datos para registrar un usuario
 export interface RegisterData {
