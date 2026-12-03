@@ -217,7 +217,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
 
   return (
     <main className="min-h-screen bg-negro px-4 py-4 sm:px-6 lg:flex lg:items-center lg:justify-center lg:py-5">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 ">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
         {/*COLUMNA IZQUIERDA */}
 
         <section className="flex flex-col justify-center">
@@ -227,7 +227,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
           </p>
 
           {/* TÍTULO PRINCIPAL */}
-          <h1 className="font-display text-5xl uppercase leading-[0.95] text-white sm:text-6xl lg:text-7xl">
+          <h1 className="font-display text-5xl uppercase leading-[0.95] text-blanco sm:text-6xl lg:text-7xl">
             {informacion.titulo}
 
             <span className="mt-2 block text-lima">
@@ -270,7 +270,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
 
         {/*COLUMNA DERECHA*/}
         <section className="w-full">
-          <div className="rounded-2xl border border-[#303030] bg-negro p-5 shadow-2xl sm:p-7 lg:p-7">
+          <div className="rounded-2xl border border-[#303030] bg-negro p-5 shadow-2xl sm:p-7">
             {/* ENCABEZADO DEL FORMULARIO */}
             <div className="mb-7 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -287,7 +287,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
             </div>
             {/* TÍTULO DE ETAPA */}
             <div className="mb-6 border-b border-[#303030] pb-5">
-              <p className="font-display text-2xl uppercase text-white sm:text-3xl">
+              <p className="font-display text-2xl uppercase text-blanco sm:text-3xl">
                 {informacion.numero} · {informacion.formulario}
               </p>
 
@@ -444,6 +444,10 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
 
                           numero: (value) =>
                             /[0-9]/.test(value) || "Debe contener un número",
+
+                          especial: (value) =>
+                            /[^A-Za-z0-9\s]/.test(value) ||
+                            "Debe contener al menos un carácter especial",
                         },
                       })}
                     />
@@ -463,8 +467,8 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                   </div>
 
                   <p className="mt-2 text-xs text-gris">
-                    Mínimo 8 caracteres, una mayúscula, una minúscula y un
-                    número.
+                    Mínimo 8 caracteres, una mayúscula, una minúscula, un
+                    número y un carácter especial.
                   </p>
 
                   {errors.nuevaPassword && (
@@ -541,7 +545,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                   <FiCheckCircle className="text-lima" size={32} />
                 </div>
 
-                <h3 className="font-display text-3xl uppercase text-white">
+                <h3 className="font-display text-3xl uppercase text-blanco">
                   ¡TODO LISTO!
                 </h3>
 
