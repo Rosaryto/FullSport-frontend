@@ -1,21 +1,22 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
-import { useForm } from 'react-hook-form';
-import Swal from 'sweetalert2';
-import { FaImage, FaXmark } from 'react-icons/fa6';
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { useForm } from "react-hook-form";
+import Swal from "sweetalert2";
+import { FaImage, FaXmark } from "react-icons/fa6";
 import {
   crearProducto,
   editarProducto,
   listarCategorias,
   obtenerProducto,
-} from '../../helpers/queries';
-import type { ProductoBackend, ProductoFormulario } from '../../interfaces/Producto';
-import type { Categoria } from '../../interfaces/Categoria';
-
+} from "../../helpers/queries";
+import type {
+  ProductoBackend,
+  ProductoFormulario,
+} from "../../interfaces/Producto";
+import type { Categoria } from "../../interfaces/Categoria";
 const estiloInput =
-  'w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none focus:border-negro';
-const estiloError = 'mt-1 text-sm font-semibold text-coral';
-
+  "w-full rounded-xl border border-gris/50 bg-white px-4 py-3 text-negro placeholder:text-gris outline-none focus:border-negro";
+const estiloError = "mt-1 text-sm font-semibold text-coral";
 // F02 · Administrador · Rosario
 // Sirve para crear (/administrador/crear) y para editar (/administrador/editar/:id)
 const FormularioProducto = () => {
@@ -32,7 +33,7 @@ const FormularioProducto = () => {
   } = useForm<ProductoFormulario>();
 
   // Vista previa: mostramos la imagen del link que se va escribiendo
-  const vistaPrevia = watch('imagen');
+  const vistaPrevia = watch("imagen");
 
   // Primero las categorías (para que el select tenga opciones) y después el producto a editar
   const cargarDatos = async () => {
@@ -56,42 +57,44 @@ const FormularioProducto = () => {
     if (respuesta && respuesta.status === 200) {
       // La categoría llega con su _id y su nombre; el select usa el _id
       const producto: ProductoBackend = await respuesta.json();
-      setValue('nombre', producto.nombre);
-      setValue('descripcion', producto.descripcion);
-      setValue('categoria', producto.categoria ? producto.categoria._id : '');
-      setValue('precio', producto.precio);
-      setValue('stock', producto.stock);
-      setValue('destacado', producto.destacado);
-      setValue('imagen', producto.imagen);
+      setValue("nombre", producto.nombre);
+      setValue("descripcion", producto.descripcion);
+      setValue("categoria", producto.categoria ? producto.categoria._id : "");
+      setValue("precio", producto.precio);
+      setValue("stock", producto.stock);
+      setValue("destacado", producto.destacado);
+      setValue("imagen", producto.imagen);
     } else {
       Swal.fire({
-        title: 'No encontramos el producto',
-        text: 'Volvé a la lista e intentá de nuevo.',
-        icon: 'error',
-        confirmButtonColor: '#0B0B0C',
+        title: "No encontramos el producto",
+        text: "Volvé a la lista e intentá de nuevo.",
+        icon: "error",
+        confirmButtonColor: "#0B0B0C",
       });
-      navegacion('/administrador');
+      navegacion("/administrador");
     }
   };
 
   const guardar = async (producto: ProductoFormulario) => {
     // Todo viaja como JSON
-    const respuesta = id ? await editarProducto(id, producto) : await crearProducto(producto);
+    const respuesta = id
+      ? await editarProducto(id, producto)
+      : await crearProducto(producto);
 
     if (respuesta && (respuesta.status === 200 || respuesta.status === 201)) {
       Swal.fire({
-        title: id ? 'Producto editado' : 'Producto creado',
+        title: id ? "Producto editado" : "Producto creado",
         text: `"${producto.nombre}" se guardó correctamente.`,
-        icon: 'success',
-        confirmButtonColor: '#0B0B0C',
+        icon: "success",
+        confirmButtonColor: "#0B0B0C",
       });
-      navegacion('/administrador');
+      navegacion("/administrador");
     } else {
       Swal.fire({
-        title: 'No se pudo guardar',
-        text: 'Revisá los datos e intentá de nuevo en unos minutos.',
-        icon: 'error',
-        confirmButtonColor: '#0B0B0C',
+        title: "No se pudo guardar",
+        text: "Revisá los datos e intentá de nuevo en unos minutos.",
+        icon: "error",
+        confirmButtonColor: "#0B0B0C",
       });
     }
   };
@@ -102,17 +105,19 @@ const FormularioProducto = () => {
 
   return (
     <section>
-      <p className="text-xs font-semibold uppercase tracking-widest text-gris">Panel</p>
+      <p className="text-xs font-semibold uppercase tracking-widest text-gris">
+        Panel
+      </p>
       <h1 className="font-titulo text-5xl uppercase md:text-7xl">Productos</h1>
 
       <form
         onSubmit={handleSubmit(guardar)}
         noValidate
-        className="mt-8 rounded-3xl border-2 border-negro bg-white p-5 md:p-7"
+        className="mt-8 rounded-3xl border-2 border-negro bg-white p-5 text-negro md:p-7"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 className="font-titulo text-3xl uppercase md:text-4xl">
-            {id ? 'Editar producto' : 'Nuevo producto'}
+            {id ? "Editar producto" : "Nuevo producto"}
           </h2>
           <Link
             to="/administrador"
@@ -144,11 +149,12 @@ const FormularioProducto = () => {
                 type="url"
                 placeholder="https://..."
                 className={estiloInput}
-                {...register('imagen', {
-                  required: 'La imagen es obligatoria',
+                {...register("imagen", {
+                  required: "La imagen es obligatoria",
                   pattern: {
                     value: /^https?:\/\/.+/,
-                    message: 'Tiene que ser un link que empiece con http:// o https://',
+                    message:
+                      "Tiene que ser un link que empiece con http:// o https://",
                   },
                 })}
               />
@@ -166,10 +172,10 @@ const FormularioProducto = () => {
                 type="text"
                 placeholder="Ej.: Mancuernas 5 kg (par)"
                 className={estiloInput}
-                {...register('nombre', {
-                  required: 'El nombre es obligatorio',
-                  minLength: { value: 3, message: 'Mínimo 3 caracteres' },
-                  maxLength: { value: 60, message: 'Máximo 60 caracteres' },
+                {...register("nombre", {
+                  required: "El nombre es obligatorio",
+                  minLength: { value: 3, message: "Mínimo 3 caracteres" },
+                  maxLength: { value: 60, message: "Máximo 60 caracteres" },
                 })}
               />
               <p className={estiloError}>{errors.nombre?.message}</p>
@@ -184,10 +190,10 @@ const FormularioProducto = () => {
                 rows={3}
                 placeholder="Material, medidas, uso..."
                 className={estiloInput}
-                {...register('descripcion', {
-                  required: 'La descripción es obligatoria',
-                  minLength: { value: 10, message: 'Mínimo 10 caracteres' },
-                  maxLength: { value: 500, message: 'Máximo 500 caracteres' },
+                {...register("descripcion", {
+                  required: "La descripción es obligatoria",
+                  minLength: { value: 10, message: "Mínimo 10 caracteres" },
+                  maxLength: { value: 500, message: "Máximo 500 caracteres" },
                 })}
               ></textarea>
               <p className={estiloError}>{errors.descripcion?.message}</p>
@@ -200,7 +206,7 @@ const FormularioProducto = () => {
               <select
                 id="categoria"
                 className={estiloInput}
-                {...register('categoria', { required: 'Elegí una categoría' })}
+                {...register("categoria", { required: "Elegí una categoría" })}
               >
                 <option value="">Elegí una categoría</option>
                 {categorias.map((categoria) => (
@@ -221,11 +227,11 @@ const FormularioProducto = () => {
                 type="number"
                 placeholder="$ 0"
                 className={estiloInput}
-                {...register('precio', {
+                {...register("precio", {
                   valueAsNumber: true,
-                  required: 'El precio es obligatorio',
-                  min: { value: 1, message: 'Mínimo $ 1' },
-                  max: { value: 10000000, message: 'Máximo $ 10.000.000' },
+                  required: "El precio es obligatorio",
+                  min: { value: 1, message: "Mínimo $ 1" },
+                  max: { value: 10000000, message: "Máximo $ 10.000.000" },
                 })}
               />
               <p className={estiloError}>{errors.precio?.message}</p>
@@ -240,19 +246,24 @@ const FormularioProducto = () => {
                 type="number"
                 placeholder="0"
                 className={estiloInput}
-                {...register('stock', {
+                {...register("stock", {
                   valueAsNumber: true,
-                  required: 'El stock es obligatorio',
-                  min: { value: 0, message: 'No puede ser negativo' },
-                  max: { value: 9999, message: 'Máximo 9999 unidades' },
-                  validate: (valor) => Number.isInteger(valor) || 'Tiene que ser un número entero',
+                  required: "El stock es obligatorio",
+                  min: { value: 0, message: "No puede ser negativo" },
+                  max: { value: 9999, message: "Máximo 9999 unidades" },
+                  validate: (valor) =>
+                    Number.isInteger(valor) || "Tiene que ser un número entero",
                 })}
               />
               <p className={estiloError}>{errors.stock?.message}</p>
             </div>
 
             <label className="flex items-center gap-3 font-semibold md:col-span-1">
-              <input type="checkbox" className="h-5 w-5 accent-negro" {...register('destacado')} />
+              <input
+                type="checkbox"
+                className="h-5 w-5 accent-negro"
+                {...register("destacado")}
+              />
               Mostrar en destacados
             </label>
 
@@ -262,7 +273,7 @@ const FormularioProducto = () => {
                 disabled={isSubmitting}
                 className="flex-1 rounded-full bg-lima px-6 py-4 font-bold uppercase disabled:opacity-60"
               >
-                {isSubmitting ? 'Guardando...' : 'Guardar'}
+                {isSubmitting ? "Guardando..." : "Guardar"}
               </button>
               <Link
                 to="/administrador"
