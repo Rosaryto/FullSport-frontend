@@ -213,7 +213,7 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
           flex-wrap: si el contenido no entra (p. ej. admin con
           Administración), el grupo de la derecha pasa a una segunda
           línea en lugar de desbordar. */}
-      <nav className="hidden md:block sticky top-0 z-10 bg-negro border-t border-zinc-800">
+      <nav className="hidden md:block sticky top-0 z-30 bg-negro border-t border-zinc-800">
         <div className="mx-auto max-w-7xl px-6 lg:px-16 flex items-center justify-between flex-wrap gap-y-1">
         <div className="flex gap-4 lg:gap-10">
           <NavLink to="/" className={estiloLink} end>Inicio</NavLink>

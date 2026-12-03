@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { FiSearch } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiSearch } from "react-icons/fi";
 import { listarProductos } from "../../helpers/queries";
 import TarjetaProducto from "../products/TarjetaProducto";
 import type { Producto } from "../../interfaces/Producto";
@@ -48,6 +48,28 @@ const opcionesOrden = [
   { valor: "nombre_asc", etiqueta: "Nombre: A-Z" },
   { valor: "nombre_desc", etiqueta: "Nombre: Z-A" },
 ];
+
+// Páginas a mostrar en la numeración: hasta 7 seguidas; con más,
+// primera, última y las contiguas a la actual separadas por "…".
+const paginasVisibles = (total: number, actual: number): (number | "…")[] => {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, indice) => indice + 1);
+  }
+  const conjunto = new Set(
+    [1, total, actual - 1, actual, actual + 1].filter(
+      (numero) => numero >= 1 && numero <= total,
+    ),
+  );
+  const ordenadas = [...conjunto].sort((a, b) => a - b);
+  const resultado: (number | "…")[] = [];
+  let anterior = 0;
+  for (const numero of ordenadas) {
+    if (numero - anterior > 1) resultado.push("…");
+    resultado.push(numero);
+    anterior = numero;
+  }
+  return resultado;
+};
 
 const Busqueda = () => {
   const [searchParams] = useSearchParams();
@@ -429,10 +451,12 @@ const Busqueda = () => {
           {/* ESTADO: RESULTADOS */}
           {estadoBusqueda === "resultados" && datos && (
             <div>
-              <p className="mb-5 text-sm text-gris">
-                Mostrando {datos.productos.length} de {datos.total}{" "}
-                {datos.total === 1 ? "producto" : "productos"}
-              </p>
+              {datos.totalPaginas > 1 && (
+                <p className="mb-5 text-sm text-gris">
+                  Mostrando {datos.productos.length} de {datos.total}{" "}
+                  {datos.total === 1 ? "producto" : "productos"}
+                </p>
+              )}
 
               <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
                 {datos.productos.map((producto) => (
@@ -444,30 +468,57 @@ const Busqueda = () => {
               {datos.totalPaginas > 1 && (
                 <nav
                   aria-label="Paginación de resultados"
-                  className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm"
+                  className="mt-8 flex flex-wrap items-center justify-center gap-1 sm:gap-2"
                 >
+                  <span aria-live="polite" className="sr-only">
+                    Página {pagina} de {datos.totalPaginas}
+                  </span>
+
                   <button
                     type="button"
+                    aria-label="Página anterior"
                     disabled={pagina <= 1}
                     onClick={() => cambiarPagina(pagina - 1)}
-                    className="min-h-11 rounded-full border border-black/15 bg-white px-6 font-bold text-negro transition hover:border-negro disabled:cursor-not-allowed disabled:opacity-40"
+                    className="grid size-9 shrink-0 place-items-center rounded-full border border-black/15 bg-white text-negro transition hover:border-negro disabled:cursor-not-allowed disabled:opacity-40 sm:size-11"
                   >
-                    Anterior
+                    <FiChevronLeft aria-hidden="true" />
                   </button>
-                  <span aria-live="polite" className="text-gris">
-                    Página{" "}
-                    <span className="font-bold text-negro">{pagina}</span> de{" "}
-                    <span className="font-bold text-negro">
-                      {datos.totalPaginas}
-                    </span>
-                  </span>
+
+                  {paginasVisibles(datos.totalPaginas, pagina).map((item, indice) =>
+                    item === "…" ? (
+                      <span
+                        key={`ellipsis-${indice}`}
+                        aria-hidden="true"
+                        className="px-0.5 text-gris select-none sm:px-1"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        aria-label={`Página ${item}`}
+                        aria-current={item === pagina ? "page" : undefined}
+                        onClick={() => cambiarPagina(item)}
+                        className={`size-9 rounded-full border text-xs font-bold transition sm:size-11 sm:text-sm ${
+                          item === pagina
+                            ? "border-lima bg-lima text-negro"
+                            : "border-black/15 bg-white text-negro hover:border-negro"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ),
+                  )}
+
                   <button
                     type="button"
+                    aria-label="Página siguiente"
                     disabled={pagina >= datos.totalPaginas}
                     onClick={() => cambiarPagina(pagina + 1)}
-                    className="min-h-11 rounded-full border border-black/15 bg-white px-6 font-bold text-negro transition hover:border-negro disabled:cursor-not-allowed disabled:opacity-40"
+                    className="grid size-9 shrink-0 place-items-center rounded-full border border-black/15 bg-white text-negro transition hover:border-negro disabled:cursor-not-allowed disabled:opacity-40 sm:size-11"
                   >
-                    Siguiente
+                    <FiChevronRight aria-hidden="true" />
                   </button>
                 </nav>
               )}
