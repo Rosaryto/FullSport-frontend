@@ -13,7 +13,7 @@ import type { ProductoBackend, ProductoFormulario } from '../../interfaces/Produ
 import type { Categoria } from '../../interfaces/Categoria';
 
 const estiloInput =
-  'w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none focus:border-negro';
+  'w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none placeholder:text-gris focus:border-negro';
 const estiloError = 'mt-1 text-sm font-semibold text-coral';
 
 // F02 · Administrador · Rosario
@@ -108,7 +108,7 @@ const FormularioProducto = () => {
       <form
         onSubmit={handleSubmit(guardar)}
         noValidate
-        className="mt-8 rounded-3xl border-2 border-negro bg-white p-5 md:p-7"
+        className="mt-8 rounded-3xl border-2 border-negro bg-white p-5 text-negro md:p-7"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 className="font-titulo text-3xl uppercase md:text-4xl">
