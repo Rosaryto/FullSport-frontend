@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { FiSearch } from "react-icons/fi";
+import { listarProductos } from "../../helpers/queries";
+import TarjetaProducto from "../products/TarjetaProducto";
+import type { Producto } from "../../interfaces/Producto";
 
 type EstadoBusqueda =
   | "preparando"
@@ -8,6 +11,35 @@ type EstadoBusqueda =
   | "resultados"
   | "sin-resultados"
   | "error";
+
+// El backend devuelve la categoría poblada como objeto { _id, nombre }
+// (o como string); la normalizamos a texto para mostrarla.
+type ProductoBackend = Omit<Producto, "categoria"> & {
+  categoria?: string | { _id: string; nombre: string } | null;
+};
+
+interface RespuestaCruda {
+  productos: ProductoBackend[];
+  total: number;
+  totalPaginas: number;
+}
+
+// Forma ya normalizada que guardamos en estado (categoría como texto).
+interface RespuestaBusqueda {
+  productos: Producto[];
+  total: number;
+  totalPaginas: number;
+}
+
+const LIMITE_RESULTADOS = 12;
+
+const normalizarProducto = (dato: ProductoBackend): Producto => ({
+  ...dato,
+  categoria:
+    typeof dato.categoria === "string"
+      ? dato.categoria
+      : (dato.categoria?.nombre ?? ""),
+});
 
 const opcionesOrden = [
   { valor: "mas-relevantes", etiqueta: "Más relevantes" },
@@ -21,11 +53,18 @@ const Busqueda = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
+  // Parámetros de la URL: la búsqueda y el filtro de categoría.
   const termino = searchParams.get("termino") || "";
+  const categoria = searchParams.get("categoria") || "";
 
-  // Estado temporal hasta conectar el backend.
-  const [estadoBusqueda, setEstadoBusqueda] =
-    useState<EstadoBusqueda>("preparando");
+  const [pagina, setPagina] = useState(1);
+  const [intento, setIntento] = useState(0);
+  // Resultado de la última petición completa (null = error). La clave
+  // identifica a qué combinación de parámetros pertenece.
+  const [resultado, setResultado] = useState<{
+    clave: string;
+    datos: RespuestaBusqueda | null;
+  }>();
 
   // Estados del selector de ordenamiento.
   const [ordenamiento, setOrdenamiento] = useState("mas-relevantes");
@@ -37,6 +76,82 @@ const Busqueda = () => {
     "Bandas elásticas",
   ];
 
+  // Ajuste durante el render (mismo patrón que App.tsx): una búsqueda
+  // nueva (término o categoría) siempre vuelve a la página 1.
+  const claveBusqueda = `${termino}|${categoria}`;
+  const [clavePrevia, setClavePrevia] = useState(claveBusqueda);
+  if (clavePrevia !== claveBusqueda) {
+    setClavePrevia(claveBusqueda);
+    setPagina(1);
+  }
+
+  const clave = `${pagina}|${termino}|${categoria}|${intento}`;
+  // Sin resultado que coincida con la clave actual: hay una petición en curso.
+  const pendiente = resultado?.clave !== clave;
+  const datos = resultado?.clave === clave ? resultado.datos : undefined;
+
+  // Estado derivado (sin setState dentro del efecto):
+  // - preparando: primera carga de la página.
+  // - cargando: nueva búsqueda, página o reintento en curso.
+  const estadoBusqueda: EstadoBusqueda = pendiente
+    ? resultado === undefined
+      ? "preparando"
+      : "cargando"
+    : datos == null
+      ? "error"
+      : datos.productos.length === 0
+        ? "sin-resultados"
+        : "resultados";
+
+  // Pide la página al backend. Si cambian los parámetros, se aborta la
+  // petición anterior para no mostrar resultados viejos.
+  useEffect(() => {
+    const solicitud = new AbortController();
+
+    listarProductos(
+      pagina,
+      LIMITE_RESULTADOS,
+      termino,
+      categoria,
+      solicitud.signal,
+    )
+      .then(async (respuesta) => {
+        if (solicitud.signal.aborted) return;
+        if (!respuesta) throw new Error("Sin respuesta del servidor");
+        if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
+        const payload: RespuestaCruda = await respuesta.json();
+        if (
+          !Array.isArray(payload.productos) ||
+          typeof payload.total !== "number" ||
+          typeof payload.totalPaginas !== "number"
+        ) {
+          throw new Error("La respuesta no tiene el formato esperado");
+        }
+        if (solicitud.signal.aborted) return;
+        // Si la página pedida quedó fuera del rango, reajusta a la última.
+        const ultimaPagina = Math.max(1, payload.totalPaginas);
+        if (pagina > ultimaPagina) {
+          setPagina(ultimaPagina);
+          return;
+        }
+        setResultado({
+          clave,
+          datos: {
+            productos: payload.productos.map(normalizarProducto),
+            total: payload.total,
+            totalPaginas: ultimaPagina,
+          },
+        });
+      })
+      .catch((error) => {
+        if (solicitud.signal.aborted) return;
+        console.error(error);
+        setResultado({ clave, datos: null });
+      });
+
+    return () => solicitud.abort();
+  }, [clave, pagina, termino, categoria, intento]);
+
   // Búsquedas populares.
   const buscarPopular = (busqueda: string) => {
     navigate(`/busqueda?termino=${encodeURIComponent(busqueda)}`);
@@ -44,19 +159,22 @@ const Busqueda = () => {
 
   const buscar = (evento: React.FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
-    const datos = new FormData(evento.currentTarget);
-    const valor = String(datos.get("termino") ?? "").trim();
+    const formulario = new FormData(evento.currentTarget);
+    const valor = String(formulario.get("termino") ?? "").trim();
     if (!valor) return;
     buscarPopular(valor);
   };
 
-  // Reintento visual temporal.
+  // Reintento real: incrementa el contador y el efecto vuelve a pedir la página.
   const reintentarBusqueda = () => {
-    setEstadoBusqueda("cargando");
+    setIntento((valor) => valor + 1);
+  };
 
-    window.setTimeout(() => {
-      setEstadoBusqueda("preparando");
-    }, 1000);
+  const cambiarPagina = (nuevaPagina: number) => {
+    setPagina(nuevaPagina);
+    document
+      .getElementById("resultados")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -135,55 +253,61 @@ const Busqueda = () => {
       </section>
 
       {/* ZONA DE RESULTADOS */}
-      <section className="mx-auto min-h-[650px] max-w-7xl px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
-        {/* ENCABEZADO */}
-        <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div>
-            <div className="mb-2 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-coral" />
+      <section
+        id="resultados"
+        className="mx-auto min-h-[650px] max-w-7xl scroll-mt-24 px-5 py-10 sm:px-8 lg:px-12 lg:py-14"
+      >
+        {/* ENCABEZADO: OCULTO CUANDO NO HAY RESULTADOS */}
+        {estadoBusqueda !== "sin-resultados" && (
+          <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <div className="mb-2 flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-coral" />
 
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gris">
-                Resultados de búsqueda
-              </span>
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gris">
+                  RESULTADOS DE BÚSQUEDA
+                  {estadoBusqueda === "resultados" && ` (${datos?.total ?? 0})`}
+                </span>
+              </div>
+
+              <h2 className="font-titulo text-3xl uppercase leading-none sm:text-4xl">
+                EXPLORÁ NUESTROS <span className="text-gris">PRODUCTOS</span>
+              </h2>
             </div>
 
-            <h2 className="font-titulo text-3xl uppercase leading-none sm:text-4xl">
-              EXPLORÁ NUESTROS <span className="text-gris">PRODUCTOS</span>
-            </h2>
-          </div>
-
-          {/* SELECTOR DE ORDENAMIENTO */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label
-              htmlFor="ordenamiento"
-              className="whitespace-nowrap text-xs font-semibold"
-            >
-              Ordenar por:
-            </label>
-
-            <div className="relative w-full sm:w-auto">
-              <select
-                id="ordenamiento"
-                value={ordenamiento}
-                onChange={(evento) => setOrdenamiento(evento.target.value)}
-                className="w-full min-w-[175px] appearance-none rounded-full border border-black/10 bg-white px-4 py-2.5 pr-9 text-xs font-bold text-negro transition-all duration-300 hover:border-lima hover:shadow-[0_3px_15px_rgba(212,255,58,0.20)] focus:border-lima focus:outline-none focus:ring-2 focus:ring-lima/30 sm:w-auto"
+            {/* SELECTOR DE ORDENAMIENTO */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <label
+                htmlFor="ordenamiento"
+                className="whitespace-nowrap text-xs font-semibold"
               >
-                {opcionesOrden.map((opcion) => (
-                  <option key={opcion.valor} value={opcion.valor}>
-                    {opcion.etiqueta}
-                  </option>
-                ))}
-              </select>
+                Ordenar por:
+              </label>
 
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-negro"
-              >
-                ▾
-              </span>
+              <div className="relative w-full sm:w-auto">
+                <select
+                  id="ordenamiento"
+                  value={ordenamiento}
+                  onChange={(evento) => setOrdenamiento(evento.target.value)}
+                  className="w-full min-w-[175px] appearance-none rounded-full border border-black/10 bg-white px-4 py-2.5 pr-9 text-xs font-bold text-negro focus:border-lima focus:outline-none sm:w-auto"
+                >
+                  {opcionesOrden.map((opcion) => (
+                    <option key={opcion.valor} value={opcion.valor}>
+                      {opcion.etiqueta}
+                    </option>
+                  ))}
+                </select>
+
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-negro"
+                >
+                  ▾
+                </span>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* CONTENIDO PRINCIPAL */}
         <div className="min-w-0">
@@ -237,30 +361,46 @@ const Busqueda = () => {
               </p>
             </div>
           )}
+{/* ESTADO: SIN RESULTADOS */}
+{estadoBusqueda === "sin-resultados" && (
+  <div className="mt-8 flex min-h-[190px] flex-col justify-between gap-6 rounded-3xl border border-dashed border-negro/20 bg-transparent px-6 py-8 sm:px-10 lg:flex-row lg:items-center lg:px-12">
 
-          {/* ESTADO: SIN RESULTADOS */}
-          {estadoBusqueda === "sin-resultados" && (
-            <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl bg-white p-8 text-center">
-              <span className="mb-5 text-5xl">😕</span>
+    {/* INFORMACIÓN DEL RESULTADO */}
+    <div className="min-w-0 flex-1">
 
-              <h3 className="font-titulo text-3xl uppercase">
-                NO ENCONTRAMOS LO QUE BUSCABAS
-              </h3>
+      {/* CONTADOR CON PUNTO CORAL */}
+      <div className="mb-2 inline-flex items-center gap-2">
+        <span className="block h-2 w-2 shrink-0 rounded-full bg-coral" />
 
-              <p className="mt-3 max-w-md text-sm text-gris">
-                Probá con otras palabras o explorá nuestras búsquedas populares.
-              </p>
+        <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gris">
+          RESULTADOS DE BÚSQUEDA (0)
+        </span>
+      </div>
 
-              <button
-                type="button"
-                onClick={() => navigate("/")}
-                className="mt-6 rounded-full bg-lima px-7 py-3 text-xs font-extrabold uppercase transition hover:bg-negro hover:text-lima"
-              >
-                VOLVER AL INICIO
-              </button>
-            </div>
-          )}
+      {/* TÍTULO */}
+      <h3 className="font-titulo text-3xl uppercase leading-tight sm:text-4xl lg:text-5xl">
+        NO ENCONTRAMOS "{termino}"
+      </h3>
 
+      {/* DESCRIPCIÓN */}
+      <p className="mt-1 text-sm text-gris sm:text-base">
+        Probá con otra palabra o mirá los destacados.
+      </p>
+
+    </div>
+
+    {/* BOTÓN */}
+    <button
+      type="button"
+      onClick={() => navigate("/")}
+      className="w-fit shrink-0 rounded-full bg-negro px-8 py-4 text-xs font-extrabold uppercase text-lima transition hover:scale-105 hover:bg-lima hover:text-negro"
+    >
+      VER DESTACADOS
+    </button>
+
+  </div>
+)}
+         
           {/* ESTADO: ERROR */}
           {estadoBusqueda === "error" && (
             <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl bg-white p-8 text-center">
@@ -283,12 +423,50 @@ const Busqueda = () => {
           )}
 
           {/* ESTADO: RESULTADOS */}
-          {estadoBusqueda === "resultados" && (
-            <div className="rounded-2xl bg-white p-8">
-              <p className="text-center text-sm text-gris">
-                Los productos aparecerán aquí cuando conectemos la búsqueda con
-                el backend.
+          {estadoBusqueda === "resultados" && datos && (
+            <div>
+              <p className="mb-5 text-sm text-gris">
+                Mostrando {datos.productos.length} de {datos.total}{" "}
+                {datos.total === 1 ? "producto" : "productos"}
               </p>
+
+              <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+                {datos.productos.map((producto) => (
+                  <TarjetaProducto key={producto._id} producto={producto} />
+                ))}
+              </ul>
+
+              {/* PAGINACIÓN */}
+              {datos.totalPaginas > 1 && (
+                <nav
+                  aria-label="Paginación de resultados"
+                  className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm"
+                >
+                  <button
+                    type="button"
+                    disabled={pagina <= 1}
+                    onClick={() => cambiarPagina(pagina - 1)}
+                    className="min-h-11 rounded-full border border-black/15 bg-white px-6 font-bold text-negro transition hover:border-negro disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Anterior
+                  </button>
+                  <span aria-live="polite" className="text-gris">
+                    Página{" "}
+                    <span className="font-bold text-negro">{pagina}</span> de{" "}
+                    <span className="font-bold text-negro">
+                      {datos.totalPaginas}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={pagina >= datos.totalPaginas}
+                    onClick={() => cambiarPagina(pagina + 1)}
+                    className="min-h-11 rounded-full border border-black/15 bg-white px-6 font-bold text-negro transition hover:border-negro disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Siguiente
+                  </button>
+                </nav>
+              )}
             </div>
           )}
         </div>
