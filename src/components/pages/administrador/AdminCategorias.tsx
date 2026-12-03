@@ -115,7 +115,7 @@ const AdminCategorias = () => {
       <form
         onSubmit={handleSubmit(guardar)}
         noValidate
-        className="mt-8 rounded-3xl border-2 border-negro bg-white p-5 md:p-7"
+        className="mt-8 rounded-3xl border-2 border-negro bg-white p-5 text-negro md:p-7"
       >
         <h2 className="font-titulo text-3xl uppercase">
           {categoriaEditada ? 'Editar categoría' : 'Nueva categoría'}
@@ -129,7 +129,7 @@ const AdminCategorias = () => {
               id="nombreCategoria"
               type="text"
               placeholder="Ej.: Pesas y mancuernas"
-              className="w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none focus:border-negro"
+              className="w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none placeholder:text-gris focus:border-negro"
               {...register('nombre', {
                 required: 'El nombre es obligatorio',
                 minLength: { value: 3, message: 'Mínimo 3 caracteres' },
@@ -159,7 +159,7 @@ const AdminCategorias = () => {
         </div>
       </form>
 
-      <div className="mt-8 rounded-3xl bg-white p-5">
+      <div className="mt-8 rounded-3xl bg-white p-5 text-negro">
         <p className="border-b border-hueso pb-3 text-xs font-semibold uppercase tracking-widest text-gris">
           Categoría
         </p>
