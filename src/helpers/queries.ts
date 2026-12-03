@@ -11,11 +11,13 @@ export const listarProductos = async (
   limite = 15,
   termino = '',
   categoria = '',
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  orden = ''
 ) => {
   try {
+    const urlOrden = orden ? `&orden=${encodeURIComponent(orden)}` : '';
     const respuesta = await fetch(
-      `${urlProductos}?pagina=${pagina}&limite=${limite}&termino=${encodeURIComponent(termino)}&categoria=${encodeURIComponent(categoria)}`,
+      `${urlProductos}?pagina=${pagina}&limite=${limite}&termino=${encodeURIComponent(termino)}&categoria=${encodeURIComponent(categoria)}${urlOrden}`,
       { signal }
     );
     return respuesta;

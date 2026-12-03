@@ -42,11 +42,11 @@ const normalizarProducto = (dato: ProductoBackend): Producto => ({
 });
 
 const opcionesOrden = [
-  { valor: "mas-relevantes", etiqueta: "Más relevantes" },
-  { valor: "menor-precio", etiqueta: "Menor precio" },
-  { valor: "mayor-precio", etiqueta: "Mayor precio" },
-  { valor: "nombre-az", etiqueta: "Nombre: A-Z" },
-  { valor: "nombre-za", etiqueta: "Nombre: Z-A" },
+  { valor: "relevancia", etiqueta: "Más relevantes" },
+  { valor: "precio_asc", etiqueta: "Menor precio" },
+  { valor: "precio_desc", etiqueta: "Mayor precio" },
+  { valor: "nombre_asc", etiqueta: "Nombre: A-Z" },
+  { valor: "nombre_desc", etiqueta: "Nombre: Z-A" },
 ];
 
 const Busqueda = () => {
@@ -67,7 +67,7 @@ const Busqueda = () => {
   }>();
 
   // Estados del selector de ordenamiento.
-  const [ordenamiento, setOrdenamiento] = useState("mas-relevantes");
+  const [ordenamiento, setOrdenamiento] = useState("relevancia");
 
   const busquedasPopulares = [
     "Mancuernas",
@@ -77,15 +77,15 @@ const Busqueda = () => {
   ];
 
   // Ajuste durante el render (mismo patrón que App.tsx): una búsqueda
-  // nueva (término o categoría) siempre vuelve a la página 1.
-  const claveBusqueda = `${termino}|${categoria}`;
+  // nueva (término, categoría u orden) siempre vuelve a la página 1.
+  const claveBusqueda = `${termino}|${categoria}|${ordenamiento}`;
   const [clavePrevia, setClavePrevia] = useState(claveBusqueda);
   if (clavePrevia !== claveBusqueda) {
     setClavePrevia(claveBusqueda);
     setPagina(1);
   }
 
-  const clave = `${pagina}|${termino}|${categoria}|${intento}`;
+  const clave = `${pagina}|${termino}|${categoria}|${ordenamiento}|${intento}`;
   // Sin resultado que coincida con la clave actual: hay una petición en curso.
   const pendiente = resultado?.clave !== clave;
   const datos = resultado?.clave === clave ? resultado.datos : undefined;
@@ -114,6 +114,7 @@ const Busqueda = () => {
       termino,
       categoria,
       solicitud.signal,
+      ordenamiento,
     )
       .then(async (respuesta) => {
         if (solicitud.signal.aborted) return;
@@ -150,7 +151,7 @@ const Busqueda = () => {
       });
 
     return () => solicitud.abort();
-  }, [clave, pagina, termino, categoria, intento]);
+  }, [clave, pagina, termino, categoria, ordenamiento, intento]);
 
   // Búsquedas populares.
   const buscarPopular = (busqueda: string) => {
