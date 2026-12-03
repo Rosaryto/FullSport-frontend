@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { FiCheck, FiEye, FiHeart, FiPackage } from 'react-icons/fi';
+import { FiCheck, FiHeart, FiPackage } from 'react-icons/fi';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../context/AuthContext';
 import { useFavoritos } from '../../context/FavoritosContext';
@@ -54,13 +54,6 @@ const TarjetaProducto = ({ producto }: TarjetaProductoProps) => {
       >
         {esFavorito ? <FiCheck aria-hidden="true" /> : <FiHeart aria-hidden="true" />}
       </button>
-      <Link
-        to={`/producto/${encodeURIComponent(producto._id)}`}
-        aria-label={`Ver detalle: ${producto.nombre}`}
-        className="absolute top-12 right-2 z-10 grid size-9 place-items-center rounded-full border border-black/10 bg-white text-negro transition-colors duration-200 hover:bg-[#303030] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-negro"
-      >
-        <FiEye aria-hidden="true" className="size-4" />
-      </Link>
       <div className="flex flex-1 flex-col gap-2 p-3">
         <h3 className="break-words text-base leading-tight font-extrabold text-negro">
           <Link to={`/producto/${encodeURIComponent(producto._id)}`} className="after:absolute after:inset-0 focus-visible:underline">
