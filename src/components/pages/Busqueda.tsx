@@ -393,7 +393,10 @@ const Busqueda = () => {
     {/* BOTÓN */}
     <button
       type="button"
-      onClick={() => navigate("/")}
+      onClick={() => {
+        window.scrollTo(0, 0);
+        navigate("/");
+      }}
       className="w-fit shrink-0 rounded-full bg-negro px-8 py-4 text-xs font-extrabold uppercase text-lima transition hover:scale-105 hover:bg-lima hover:text-negro"
     >
       VER DESTACADOS
@@ -490,8 +493,11 @@ const Busqueda = () => {
 
             <button
               type="button"
-              onClick={() => navigate("/")}
-              className="w-fit rounded-full bg-lima px-7 py-3 text-xs font-extrabold uppercase text-negro transition duration-300 hover:scale-105 hover:bg-white"
+              onClick={() => {
+                window.scrollTo(0, 0);
+                navigate("/");
+              }}
+              className="w-fit rounded-full bg-lima px-7 py-4 text-xs font-extrabold uppercase text-negro transition duration-300 hover:scale-105 hover:bg-white"
             >
               EXPLORAR TIENDA →
             </button>
