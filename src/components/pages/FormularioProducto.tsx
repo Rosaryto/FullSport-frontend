@@ -142,14 +142,13 @@ const FormularioProducto = () => {
               <input
                 id="imagen"
                 type="url"
-                placeholder="https://..."
+                placeholder="https://ejemplo.com/imagen.jpg"
                 className={estiloInput}
                 {...register('imagen', {
                   required: 'La imagen es obligatoria',
-                  pattern: {
-                    value: /^https?:\/\/.+/,
-                    message: 'Tiene que ser un link que empiece con http:// o https://',
-                  },
+                  validate: (valor) =>
+                    (/^https?:\/\//i.test(valor) && URL.canParse(valor)) ||
+                    'Ingresá una URL de imagen HTTP o HTTPS válida',
                 })}
               />
             </div>
