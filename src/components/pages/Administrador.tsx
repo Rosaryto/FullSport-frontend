@@ -39,16 +39,29 @@ const Administrador = () => {
     );
     if (respuesta && respuesta.status === 200) {
       const datos: RespuestaProductos = await respuesta.json();
-      setProductos(datos.productos);
+      // El backend manda la categoría con su _id y su nombre; en la lista mostramos el nombre
+      const lista: Producto[] = datos.productos.map((producto) => ({
+        ...producto,
+        categoria: producto.categoria ? producto.categoria.nombre : 'Sin categoría',
+      }));
+      setProductos(lista);
       setTotalPaginas(datos.totalPaginas || 1);
-      setTotalProductos(datos.totalProductos);
-      setSinStock(datos.sinStock);
-      setDestacados(datos.destacados);
       setHayError(false);
     } else {
       setHayError(true);
     }
     setCargando(false);
+  };
+
+  // Para las tarjetas de arriba pedimos todos los productos (hasta 100) y los contamos
+  const obtenerResumen = async () => {
+    const respuesta = await listarProductos(1, 100);
+    if (respuesta && respuesta.status === 200) {
+      const datos: RespuestaProductos = await respuesta.json();
+      setTotalProductos(datos.total);
+      setSinStock(datos.productos.filter((producto) => producto.stock === 0).length);
+      setDestacados(datos.productos.filter((producto) => producto.destacado).length);
+    }
   };
 
   const obtenerCategorias = async () => {
@@ -83,7 +96,8 @@ const Administrador = () => {
     if (!resultado.isConfirmed) return;
 
     const respuesta = await borrarProducto(producto._id);
-    if (respuesta && respuesta.status === 200) {
+    // El backend responde 204 (sin contenido) cuando borra bien
+    if (respuesta && respuesta.status === 204) {
       Swal.fire({
         title: 'Producto borrado',
         text: `"${producto.nombre}" se borró correctamente.`,
@@ -91,6 +105,7 @@ const Administrador = () => {
         confirmButtonColor: '#0B0B0C',
       });
       obtenerProductos();
+      obtenerResumen();
     } else {
       Swal.fire({
         title: 'No se pudo borrar',
@@ -103,17 +118,10 @@ const Administrador = () => {
 
   // Prende o apaga "Mostrar en destacados" sin cambiar los demás datos
   const cambiarDestacado = async (producto: Producto) => {
-    const datos = new FormData();
-    datos.append('nombre', producto.nombre);
-    datos.append('descripcion', producto.descripcion);
-    datos.append('categoria', producto.categoria);
-    datos.append('precio', String(producto.precio));
-    datos.append('stock', String(producto.stock));
-    datos.append('destacado', String(!producto.destacado));
-
-    const respuesta = await editarProducto(producto._id, datos);
+    const respuesta = await editarProducto(producto._id, { destacado: !producto.destacado });
     if (respuesta && respuesta.status === 200) {
       obtenerProductos();
+      obtenerResumen();
     } else {
       Swal.fire({
         title: 'No se pudo cambiar',
@@ -131,6 +139,7 @@ const Administrador = () => {
 
   useEffect(() => {
     obtenerCategorias();
+    obtenerResumen();
   }, []);
 
   return (
@@ -179,7 +188,7 @@ const Administrador = () => {
           >
             <option value="">Todas las categorías</option>
             {categorias.map((categoria) => (
-              <option key={categoria._id} value={categoria.nombre}>
+              <option key={categoria._id} value={categoria._id}>
                 {categoria.nombre}
               </option>
             ))}

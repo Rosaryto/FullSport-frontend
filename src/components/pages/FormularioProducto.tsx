@@ -9,11 +9,8 @@ import {
   listarCategorias,
   obtenerProducto,
 } from '../../helpers/queries';
-import type { Producto, ProductoFormulario } from '../../interfaces/Producto';
+import type { ProductoBackend, ProductoFormulario } from '../../interfaces/Producto';
 import type { Categoria } from '../../interfaces/Categoria';
-
-const TAMANO_MAXIMO = 2 * 1024 * 1024; // 2 MB
-const FORMATOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
 
 const estiloInput =
   'w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none focus:border-negro';
@@ -25,7 +22,6 @@ const FormularioProducto = () => {
   const { id } = useParams();
   const navegacion = useNavigate();
   const [categorias, setCategorias] = useState<Categoria[]>([]);
-  const [imagenActual, setImagenActual] = useState('');
 
   const {
     register,
@@ -35,18 +31,8 @@ const FormularioProducto = () => {
     formState: { errors, isSubmitting },
   } = useForm<ProductoFormulario>();
 
-  const imagenElegida = watch('imagen');
-  const [vistaPrevia, setVistaPrevia] = useState('');
-
-  // Vista previa: si eligió un archivo mostramos ese; si no, la imagen que ya tenía el producto
-  useEffect(() => {
-    if (imagenElegida && imagenElegida.length > 0) {
-      const direccion = URL.createObjectURL(imagenElegida[0]);
-      setVistaPrevia(direccion);
-      return () => URL.revokeObjectURL(direccion);
-    }
-    setVistaPrevia(imagenActual);
-  }, [imagenElegida, imagenActual]);
+  // Vista previa: mostramos la imagen del link que se va escribiendo
+  const vistaPrevia = watch('imagen');
 
   // Primero las categorías (para que el select tenga opciones) y después el producto a editar
   const cargarDatos = async () => {
@@ -68,14 +54,15 @@ const FormularioProducto = () => {
   const cargarProducto = async (idProducto: string) => {
     const respuesta = await obtenerProducto(idProducto);
     if (respuesta && respuesta.status === 200) {
-      const producto: Producto = await respuesta.json();
+      // La categoría llega con su _id y su nombre; el select usa el _id
+      const producto: ProductoBackend = await respuesta.json();
       setValue('nombre', producto.nombre);
       setValue('descripcion', producto.descripcion);
-      setValue('categoria', producto.categoria);
+      setValue('categoria', producto.categoria ? producto.categoria._id : '');
       setValue('precio', producto.precio);
       setValue('stock', producto.stock);
       setValue('destacado', producto.destacado);
-      setImagenActual(producto.imagen);
+      setValue('imagen', producto.imagen);
     } else {
       Swal.fire({
         title: 'No encontramos el producto',
@@ -88,19 +75,8 @@ const FormularioProducto = () => {
   };
 
   const guardar = async (producto: ProductoFormulario) => {
-    // La imagen es un archivo, así que todo viaja como form data
-    const datos = new FormData();
-    datos.append('nombre', producto.nombre);
-    datos.append('descripcion', producto.descripcion);
-    datos.append('categoria', producto.categoria);
-    datos.append('precio', String(producto.precio));
-    datos.append('stock', String(producto.stock));
-    datos.append('destacado', String(producto.destacado));
-    if (producto.imagen.length > 0) {
-      datos.append('imagen', producto.imagen[0]);
-    }
-
-    const respuesta = id ? await editarProducto(id, datos) : await crearProducto(datos);
+    // Todo viaja como JSON
+    const respuesta = id ? await editarProducto(id, producto) : await crearProducto(producto);
 
     if (respuesta && (respuesta.status === 200 || respuesta.status === 201)) {
       Swal.fire({
@@ -148,9 +124,9 @@ const FormularioProducto = () => {
         </div>
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_2fr]">
-          {/* Imagen: se puede hacer clic o arrastrar el archivo encima */}
+          {/* Imagen: se pega el link y se ve la vista previa */}
           <div>
-            <label className="relative flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gris/60 bg-hueso p-5 text-center lg:h-full">
+            <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gris/60 bg-hueso p-5 text-center lg:h-full">
               {vistaPrevia ? (
                 <img
                   src={vistaPrevia}
@@ -160,32 +136,22 @@ const FormularioProducto = () => {
               ) : (
                 <FaImage className="hidden text-2xl lg:block" />
               )}
-              <span className="font-semibold">
-                {imagenElegida && imagenElegida.length > 0
-                  ? imagenElegida[0].name
-                  : 'Arrastrá la imagen o hacé clic'}
-              </span>
-              <span className="text-sm text-gris">JPG, PNG o WEBP · máximo 2 MB</span>
+              <label htmlFor="imagen" className="font-semibold">
+                Link de la imagen
+              </label>
               <input
-                type="file"
-                accept="image/jpeg, image/png, image/webp"
-                className="absolute inset-0 cursor-pointer opacity-0"
+                id="imagen"
+                type="url"
+                placeholder="https://ejemplo.com/imagen.jpg"
+                className={estiloInput}
                 {...register('imagen', {
-                  validate: {
-                    obligatoria: (archivos) =>
-                      Boolean(id) || archivos.length > 0 || 'La imagen es obligatoria',
-                    formato: (archivos) =>
-                      archivos.length === 0 ||
-                      FORMATOS_PERMITIDOS.includes(archivos[0].type) ||
-                      'La imagen tiene que ser JPG, PNG o WEBP',
-                    tamano: (archivos) =>
-                      archivos.length === 0 ||
-                      archivos[0].size <= TAMANO_MAXIMO ||
-                      'La imagen supera los 2 MB',
-                  },
+                  required: 'La imagen es obligatoria',
+                  validate: (valor) =>
+                    (/^https?:\/\//i.test(valor) && URL.canParse(valor)) ||
+                    'Ingresá una URL de imagen HTTP o HTTPS válida',
                 })}
               />
-            </label>
+            </div>
             <p className={estiloError}>{errors.imagen?.message}</p>
           </div>
 
@@ -237,7 +203,7 @@ const FormularioProducto = () => {
               >
                 <option value="">Elegí una categoría</option>
                 {categorias.map((categoria) => (
-                  <option key={categoria._id} value={categoria.nombre}>
+                  <option key={categoria._id} value={categoria._id}>
                     {categoria.nombre}
                   </option>
                 ))}
@@ -255,6 +221,7 @@ const FormularioProducto = () => {
                 placeholder="$ 0"
                 className={estiloInput}
                 {...register('precio', {
+                  valueAsNumber: true,
                   required: 'El precio es obligatorio',
                   min: { value: 1, message: 'Mínimo $ 1' },
                   max: { value: 10000000, message: 'Máximo $ 10.000.000' },
@@ -273,10 +240,11 @@ const FormularioProducto = () => {
                 placeholder="0"
                 className={estiloInput}
                 {...register('stock', {
+                  valueAsNumber: true,
                   required: 'El stock es obligatorio',
                   min: { value: 0, message: 'No puede ser negativo' },
                   max: { value: 9999, message: 'Máximo 9999 unidades' },
-                  pattern: { value: /^\d+$/, message: 'Tiene que ser un número entero' },
+                  validate: (valor) => Number.isInteger(valor) || 'Tiene que ser un número entero',
                 })}
               />
               <p className={estiloError}>{errors.stock?.message}</p>
