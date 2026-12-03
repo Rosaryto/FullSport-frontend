@@ -130,7 +130,7 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
           <NavLink to="/" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Inicio</NavLink>
           <a href="/#destacados" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Destacado</a>
           <NavLink to="/contacto" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Contacto</NavLink>
-          <NavLink to="/favoritos" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase flex items-center gap-3">
+          <NavLink to="/favoritos" onClick={() => { window.scrollTo(0, 0); setMenuAbierto(false); }} className="font-titulo text-3xl uppercase flex items-center gap-3">
             Favoritos
             <span className="font-texto bg-lima text-negro text-xs font-extrabold rounded-full px-2">{cantidadFavoritos}</span>
           </NavLink>
@@ -219,7 +219,7 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
           <NavLink to="/" className={estiloLink} end>Inicio</NavLink>
           <a href="/#destacados" className="py-4 uppercase text-sm font-semibold tracking-wider text-gris hover:text-white">Destacado</a>
           <NavLink to="/contacto" className={estiloLink}>Contacto</NavLink>
-          <NavLink to="/favoritos" className={estiloLink}>
+          <NavLink to="/favoritos" onClick={() => window.scrollTo(0, 0)} className={estiloLink}>
             <span className="flex items-center gap-2">
               <FaRegHeart /> Favoritos
               <span className="bg-lima text-negro text-xs font-extrabold rounded-full px-2">{cantidadFavoritos}</span>
