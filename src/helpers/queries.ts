@@ -1,4 +1,5 @@
 import type { CategoriaFormulario } from '../interfaces/Categoria';
+import type { ProductoFormulario } from '../interfaces/Producto';
 
 // Todas las peticiones al backend van en este archivo
 const urlBase = import.meta.env.VITE_API_FULLSPORT;
@@ -45,13 +46,14 @@ export const listarCategorias = async () => {
 // Cada responsable agrega acá las funciones de su parte.
 
 // F02 · Administrador · Rosario
-// Productos: viajan como form data porque llevan el archivo de imagen
-export const crearProducto = async (producto: FormData) => {
+// Productos: viajan como JSON (la imagen es un link)
+export const crearProducto = async (producto: ProductoFormulario) => {
   try {
     const respuesta = await fetch(urlProductos, {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: producto,
+      body: JSON.stringify(producto),
     });
     return respuesta;
   } catch (error) {
@@ -59,12 +61,14 @@ export const crearProducto = async (producto: FormData) => {
   }
 };
 
-export const editarProducto = async (id: string, producto: FormData) => {
+// Con PATCH se mandan solo los datos que cambian
+export const editarProducto = async (id: string, producto: Partial<ProductoFormulario>) => {
   try {
     const respuesta = await fetch(`${urlProductos}/${id}`, {
-      method: 'PUT',
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: producto,
+      body: JSON.stringify(producto),
     });
     return respuesta;
   } catch (error) {
