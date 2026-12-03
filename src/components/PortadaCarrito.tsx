@@ -8,11 +8,11 @@ interface PortadaProps {
 
 export default function Portada({ cantidadProductos }: PortadaProps) {
   return (
-    <section className="bg-negro pb-7.5 pt-5 text-blanco md:pb-10 md:pt-6.5 md:px-16">
-      <div className="mx-auto w-full px-4">
+    <section className="bg-negro pb-7.5 pt-5 text-blanco md:pb-10 md:pt-6.5">
+      <div className="mx-auto w-full max-w-7xl px-4 md:px-6 lg:px-16">
         <nav aria-label="breadcrumb">
           <ol className="mb-4.5 flex gap-1.5 text-[0.68rem] text-gris">
-            <li><a href="#">Home</a></li>
+            <li><a href="#">Inicio</a></li>
             <li aria-hidden="true">/</li>
             <li className="text-lima" aria-current="page">Carrito</li>
           </ol>
