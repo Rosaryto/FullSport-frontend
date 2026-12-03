@@ -166,7 +166,7 @@ const Administrador = () => {
         <TarjetaResumen titulo="Destacados" valor={destacados} colorValor="text-lima" oscura />
       </div>
 
-      <div className="mt-8 md:rounded-3xl md:bg-white md:p-5">
+      <div className="mt-8 text-negro md:rounded-3xl md:bg-white md:p-5">
         <div className="flex flex-col gap-3 md:flex-row">
           <label className="flex flex-1 items-center gap-3 rounded-full border border-gris/50 bg-white px-5 py-3">
             <FaMagnifyingGlass className="text-gris" />
@@ -177,7 +177,7 @@ const Administrador = () => {
               onChange={(e) => buscar(e.target.value)}
               minLength={2}
               maxLength={50}
-              className="w-full outline-none"
+              className="w-full outline-none placeholder:text-gris"
             />
           </label>
           <select
