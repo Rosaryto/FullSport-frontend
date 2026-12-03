@@ -34,7 +34,7 @@ const AltaProducto = () => {
       setError('Ingresá un precio válido y un stock entero mayor o igual a cero.');
       return;
     }
-    if (datos.imagen && !/^https?:\/\//i.test(datos.imagen)) {
+    if (datos.imagen && (!/^https?:\/\//i.test(datos.imagen) || !URL.canParse(datos.imagen))) {
       setError('Ingresá una URL de imagen HTTP o HTTPS.');
       return;
     }
@@ -73,8 +73,14 @@ const AltaProducto = () => {
           <label className="sm:col-span-2">Descripción (opcional)
             <textarea name="descripcion" rows={4} maxLength={1000} className={claseCampo} />
           </label>
-          <label className="sm:col-span-2">URL de la imagen (opcional)
-            <input name="imagen" type="url" maxLength={2048} className={claseCampo} />
+          <label className="sm:col-span-2">Link de la imagen (opcional)
+            <input
+              name="imagen"
+              type="url"
+              placeholder="https://ejemplo.com/imagen.jpg"
+              maxLength={2048}
+              className={claseCampo}
+            />
           </label>
           {error && <p role="alert" className="text-red-800 sm:col-span-2">{error}</p>}
           <button type="submit" className="rounded bg-lima px-4 py-2 font-bold disabled:opacity-60 sm:col-span-2">
