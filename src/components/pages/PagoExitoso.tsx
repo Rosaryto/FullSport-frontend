@@ -1,10 +1,11 @@
-const PagoExitoso = () => {
-  return (
-    <main className="min-h-screen p-8">
-      <h1 className="font-titulo text-5xl uppercase">Pago aprobado</h1>
-      <p className="mt-2 text-gris">F03 · Eliana</p>
-    </main>
-  );
-};
+import EstadoPago from './EstadoPago';
+
+interface PagoExitosoProps {
+  onOpenLogin?: () => void;
+}
+
+const PagoExitoso = ({ onOpenLogin }: PagoExitosoProps) => (
+  <EstadoPago estado="aprobado" onOpenLogin={onOpenLogin} />
+);
 
 export default PagoExitoso;

@@ -52,7 +52,7 @@ const Carrito = () => {
     setDatosEnvio((actuales) => ({ ...actuales, [campo]: valor }));
   };
   return (
-    <div className="min-h-screen bg-hueso font-sans text-negro antialiased">
+    <div className="bg-hueso font-sans text-negro antialiased">
       <Portada cantidadProductos={cantidadProductos} />
 
       <main className="pb-12.5 pt-5 md:pb-17.5 md:pt-7.5">
