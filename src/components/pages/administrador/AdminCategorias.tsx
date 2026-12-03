@@ -129,7 +129,7 @@ const AdminCategorias = () => {
               id="nombreCategoria"
               type="text"
               placeholder="Ej.: Pesas y mancuernas"
-             className="w-full rounded-xl border border-gris/50 bg-white px-4 py-3 text-negro placeholder:text-gris outline-none focus:border-negro"
+              className="w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none placeholder:text-gris focus:border-negro"
               {...register('nombre', {
                 required: 'El nombre es obligatorio',
                 minLength: { value: 3, message: 'Mínimo 3 caracteres' },

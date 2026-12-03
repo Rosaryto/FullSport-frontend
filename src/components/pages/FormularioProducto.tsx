@@ -15,8 +15,9 @@ import type {
 } from "../../interfaces/Producto";
 import type { Categoria } from "../../interfaces/Categoria";
 const estiloInput =
-  "w-full rounded-xl border border-gris/50 bg-white px-4 py-3 text-negro placeholder:text-gris outline-none focus:border-negro";
-const estiloError = "mt-1 text-sm font-semibold text-coral";
+  'w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none placeholder:text-gris focus:border-negro';
+const estiloError = 'mt-1 text-sm font-semibold text-coral';
+
 // F02 · Administrador · Rosario
 // Sirve para crear (/administrador/crear) y para editar (/administrador/editar/:id)
 const FormularioProducto = () => {
@@ -147,15 +148,13 @@ const FormularioProducto = () => {
               <input
                 id="imagen"
                 type="url"
-                placeholder="https://..."
+                placeholder="https://ejemplo.com/imagen.jpg"
                 className={estiloInput}
-                {...register("imagen", {
-                  required: "La imagen es obligatoria",
-                  pattern: {
-                    value: /^https?:\/\/.+/,
-                    message:
-                      "Tiene que ser un link que empiece con http:// o https://",
-                  },
+                {...register('imagen', {
+                  required: 'La imagen es obligatoria',
+                  validate: (valor) =>
+                    (/^https?:\/\//i.test(valor) && URL.canParse(valor)) ||
+                    'Ingresá una URL de imagen HTTP o HTTPS válida',
                 })}
               />
             </div>
