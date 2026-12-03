@@ -76,6 +76,22 @@ export const editarProducto = async (id: string, producto: Partial<ProductoFormu
   }
 };
 
+// Imagen: se manda el archivo y el backend la sube a Cloudinary y devuelve { url }
+export const subirImagen = async (archivo: File) => {
+  try {
+    const datos = new FormData();
+    datos.append('imagen', archivo);
+    const respuesta = await fetch(urlBase + '/imagenes', {
+      method: 'POST',
+      credentials: 'include',
+      body: datos,
+    });
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
 export const borrarProducto = async (id: string) => {
   try {
     const respuesta = await fetch(`${urlProductos}/${id}`, {
