@@ -10,8 +10,10 @@ import {
   useNavigate,
 } from "react-router";
 import { AppContext } from "./context/AppContext";
+import { FavoritosProvider } from "./context/FavoritosContext";
 import Menu from "./components/shared/Menu";
 import Footer from "./components/shared/Footer";
+import PantallaCarga from "./components/shared/PantallaCarga";
 import Inicio from "./components/pages/Inicio";
 import DetalleProducto from "./components/pages/DetalleProducto";
 import Carrito from "./components/pages/Carrito";
@@ -24,6 +26,9 @@ import PagoExitoso from "./components/pages/PagoExitoso";
 import PagoFallido from "./components/pages/PagoFallido";
 import Administrador from "./components/pages/Administrador";
 import FormularioProducto from "./components/pages/FormularioProducto";
+import PanelAdmin from "./components/pages/administrador/PanelAdmin";
+import AdminCategorias from "./components/pages/administrador/AdminCategorias";
+import AdminUsuarios from "./components/pages/administrador/AdminUsuarios";
 import Error404 from "./components/pages/Error404";
 import ProtectorAdmin from "./components/routes/ProtectorAdmin";
 
@@ -35,13 +40,12 @@ function AppContent() {
   const navigate = useNavigate();
 
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
-  const [cantidadFavoritos, setCantidadFavoritos] = useState(0);
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
   const [isLoginOpen, setIsLoginOpen] = useState(true);
 
-  // En la ruta de recuperación el login nunca se muestra (aunque
-  // isLoginOpen siga en true): se deriva, sin tocar el estado.
-  const enRecuperacion = location.pathname === RUTA_RECUPERACION;
+  const rutaActual = location.pathname.toLowerCase().replace(/\/+$/, "");
+  const enAtencion = rutaActual === "/contacto" || rutaActual === "/ayuda";
+  const rutaPublicaSinModal = enAtencion || rutaActual === RUTA_RECUPERACION.toLowerCase();
 
   // SESIÓN → MODALES
   // Cambios de sesión durante el render (patrón "adjusting state when
@@ -54,42 +58,19 @@ function AppContent() {
     setIsRegisterOpen(false);
   }
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-negro px-6 py-10 text-center">
-        <p className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
-          Full Sport
-        </p>
-
-        <div className="mt-5 h-1.5 w-24 rounded-full bg-lima" />
-
-        <p
-          className="mt-6 text-sm font-semibold uppercase tracking-[0.25em] text-lima sm:text-base"
-          role="status"
-          aria-live="polite"
-        >
-          Cargando FULL SPORT...
-        </p>
-
-        <p className="mt-3 text-xs font-medium tracking-[0.18em] text-gris sm:text-sm">
-          TU RENDIMIENTO COMIENZA AQUÍ
-        </p>
-      </div>
-    );
+  if (isLoading && !enAtencion) {
+    return <PantallaCarga texto="Cargando FULL SPORT..." />;
   }
 
   return (
     <AppContext.Provider
       value={{
-        cantidadFavoritos,
-        setCantidadFavoritos,
         cantidadCarrito,
         setCantidadCarrito,
       }}
     >
-      {/* Los contadores llegan al Navbar por AppContext (useAppContext);
-          acá solo se pasan las acciones de sesión. Se navega a "/" para
-          que los modales no queden suprimidos en /RecuperarPassword. */}
+      {/* Acá solo se pasan las acciones de sesión. Se navega a "/" para
+          que los modales puedan abrirse desde las páginas de acceso público. */}
       <Menu
         onOpenLogin={() => {
           navigate("/");
@@ -125,9 +106,13 @@ function AppContent() {
         <Route path="/pago-exitoso" element={<PagoExitoso />} />
         <Route path="/pago-fallido" element={<PagoFallido />} />
         <Route path="/administrador" element={<ProtectorAdmin />}>
-          <Route index element={<Administrador />} />
-          <Route path="crear" element={<FormularioProducto />} />
-          <Route path="editar/:id" element={<FormularioProducto />} />
+          <Route element={<PanelAdmin />}>
+            <Route index element={<Administrador />} />
+            <Route path="crear" element={<FormularioProducto />} />
+            <Route path="editar/:id" element={<FormularioProducto />} />
+            <Route path="categorias" element={<AdminCategorias />} />
+            <Route path="usuarios" element={<AdminUsuarios />} />
+          </Route>
         </Route>
         <Route path="*" element={<Error404 />} />
       </Routes>
@@ -135,7 +120,7 @@ function AppContent() {
       {!isAuthenticated && (
         <>
           <LoginModal
-            isOpen={isLoginOpen && !enRecuperacion}
+            isOpen={isLoginOpen && !rutaPublicaSinModal}
             onClose={() => setIsLoginOpen(false)}
             onOpenRegister={() => {
               setIsLoginOpen(false);
@@ -149,7 +134,7 @@ function AppContent() {
           />
 
           <RegisterModal
-            isOpen={isRegisterOpen}
+            isOpen={isRegisterOpen && !rutaPublicaSinModal}
             onClose={() => setIsRegisterOpen(false)}
             onOpenLogin={() => {
               setIsRegisterOpen(false);
@@ -165,7 +150,9 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <AppContent />
+        <FavoritosProvider>
+          <AppContent />
+        </FavoritosProvider>
       </BrowserRouter>
     </AuthProvider>
   );
