@@ -23,17 +23,12 @@ import {
   restarUnidadCarrito,
   vaciarCarrito,
 } from "../../helpers/queries";
+import {
+  REGLAS_ENVIO,
+  validarDatosEnvio,
+} from "../../helpers/validarDatosEnvio";
 import { useAuth } from "../../context/AuthContext";
 import { useAppContext } from "../../context/AppContext";
-
-const CAMPOS_OBLIGATORIOS_DOMICILIO: Array<[CampoEnvio, string]> = [
-  ["nombre", "Nombre y apellido"],
-  ["telefono", "Teléfono"],
-  ["direccion", "Dirección"],
-  ["ciudad", "Ciudad"],
-  ["provincia", "Provincia"],
-  ["codigoPostal", "Código postal"],
-];
 
 const totalUnidades = (productos: ProductoCarrito[]): number =>
   productos.reduce((total, producto) => total + producto.cantidad, 0);
@@ -208,18 +203,19 @@ const Carrito = () => {
       return;
     }
 
-    if (tipoEnvio === "domicilio") {
-      const faltantes = CAMPOS_OBLIGATORIOS_DOMICILIO.filter(
-        ([campo]) => !datosEnvio[campo]?.trim(),
-      ).map(([, etiqueta]) => etiqueta);
+    const errores = validarDatosEnvio(datosEnvio, tipoEnvio);
+    const mensajes = Object.entries(errores).map(
+      ([campo, mensaje]) =>
+        `${REGLAS_ENVIO[campo as CampoEnvio].etiqueta}: ${mensaje}`,
+    );
 
-      if (faltantes.length > 0) {
-        await Swal.fire({
-          text: `Completá los datos de envío: ${faltantes.join(", ")}.`,
-          icon: "warning",
-        });
-        return;
-      }
+    if (mensajes.length > 0) {
+      await Swal.fire({
+        title: "Revisá los datos de envío",
+        html: mensajes.map((mensaje) => `<p>${mensaje}</p>`).join(""),
+        icon: "warning",
+      });
+      return;
     }
 
     setProcesandoPago(true);
