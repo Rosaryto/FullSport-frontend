@@ -11,11 +11,13 @@ export const listarProductos = async (
   limite = 15,
   termino = '',
   categoria = '',
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  orden = ''
 ) => {
   try {
+    const urlOrden = orden ? `&orden=${encodeURIComponent(orden)}` : '';
     const respuesta = await fetch(
-      `${urlProductos}?pagina=${pagina}&limite=${limite}&termino=${encodeURIComponent(termino)}&categoria=${encodeURIComponent(categoria)}`,
+      `${urlProductos}?pagina=${pagina}&limite=${limite}&termino=${encodeURIComponent(termino)}&categoria=${encodeURIComponent(categoria)}${urlOrden}`,
       { signal }
     );
     return respuesta;
@@ -25,9 +27,9 @@ export const listarProductos = async (
 };
 
 // Productos marcados como destacados en el panel (los usa el slider del inicio)
-export const listarDestacados = async () => {
+export const listarDestacados = async (limite = 10) => {
   try {
-    const respuesta = await fetch(`${urlProductos}?destacado=true&limite=10`);
+    const respuesta = await fetch(`${urlProductos}?destacado=true&limite=${limite}`);
     return respuesta;
   } catch (error) {
     console.error(error);

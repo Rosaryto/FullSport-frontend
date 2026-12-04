@@ -74,7 +74,7 @@ const LoginModal = ({
         title:
           resultado.usuario.rol === "admin"
             ? "¡Acceso autorizado! Comencemos a gestionar."
-            : `¡Bienvenida, ${resultado.usuario.nombre}! Todo listo para comenzar.`,
+            : `¡Te damos la bienvenida, ${resultado.usuario.nombre}! Todo listo para comenzar.`,
       });
     } catch (error) {
       const mensaje =

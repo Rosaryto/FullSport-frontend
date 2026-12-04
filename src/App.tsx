@@ -16,6 +16,7 @@ import Menu from "./components/shared/Menu";
 import Footer from "./components/shared/Footer";
 import PantallaCarga from "./components/shared/PantallaCarga";
 import Inicio from "./components/pages/Inicio";
+import Destacados from "./components/pages/Destacados";
 import DetalleProducto from "./components/pages/DetalleProducto";
 import Carrito from "./components/pages/Carrito";
 import Favoritos from "./components/pages/Favoritos";
@@ -95,6 +96,7 @@ function AppContent() {
       />
       <Routes>
         <Route path="/" element={<Inicio />} />
+        <Route path="/destacados" element={<Destacados />} />
         <Route path="/producto/:id" element={<DetalleProducto />} />
         <Route path="/carrito" element={<Carrito />} />
         <Route path="/favoritos" element={<Favoritos />} />

@@ -81,12 +81,12 @@ const SliderDestacados = () => {
             >
               Comprar ahora <FiArrowRight />
             </Link>
-            <a
-              href="#productos"
+            <Link
+              to="/destacados"
               className="hidden rounded-full border border-borde-oscuro px-6 py-3 text-sm font-semibold text-white transition hover:border-gris md:inline-block"
             >
               Ver destacados
-            </a>
+            </Link>
           </div>
 
           <ul className="mt-10 hidden flex-wrap gap-x-6 gap-y-2 text-xs text-gris md:flex">

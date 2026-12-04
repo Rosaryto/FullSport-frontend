@@ -28,7 +28,7 @@ const redes = [
 const COLUMNAS: PieColumna[] = [
   { titulo: 'Tienda', enlaces: [
     { texto: 'Inicio', ruta: '/' },
-    { texto: 'Destacado', ruta: '/#destacados' },
+    { texto: 'Destacado', ruta: '/destacados' },
     { texto: 'Favoritos', ruta: '/favoritos' },
     { texto: 'Carrito', ruta: '/carrito' },
   ] },
