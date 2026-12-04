@@ -159,7 +159,7 @@ const EstadoPago = ({ estado, onOpenLogin }: EstadoPagoProps) => {
             to="/"
             className={`${clasePill} border border-lima bg-lima text-negro hover:brightness-105`}
           >
-            <FiArrowLeft aria-hidden="true" /> Home
+            <FiArrowLeft aria-hidden="true" /> Inicio
           </Link>
 
           {isAuthenticated ? (
