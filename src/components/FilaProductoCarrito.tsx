@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { STOCK_BAJO } from '../datosProductosCarrito/ProductoCarrito';
 import type { ProductoCarrito } from '../datosProductosCarrito/TiposProductoCarrito';
 import { FaTrash } from 'react-icons/fa';
+import { FiPackage } from 'react-icons/fi';
 
 const precioARS = new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -16,7 +18,8 @@ interface FilaProductoProps {
 
 // En mobile es una tarjeta (2 columnas); desde tablet es una fila de la tabla
 export default function FilaProductoCarrito({ producto, onCambiarCantidad, onEliminar }: FilaProductoProps) {
-  const { nombre, categoria, precio, cantidad, stock } = producto;
+  const { nombre, categoria, precio, cantidad, stock, imagen } = producto;
+  const [imagenRota, setImagenRota] = useState(false);
   const stockBajo = stock <= STOCK_BAJO;
   const botonCantidad =
     'h-full w-7.5 text-[0.9rem] text-negro disabled:cursor-not-allowed disabled:text-[#c4c4c6]';
@@ -26,8 +29,21 @@ export default function FilaProductoCarrito({ producto, onCambiarCantidad, onEli
       className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2.5 border-b border-borde py-4 md:gap-y-0 md:grid-cols-[2.25fr_1.2fr_1fr_1fr_40px]`}
     >
       {/* Producto */}
-      <div className="col-start-1 row-start-1 flex items-center gap-3 md:col-start-auto md:row-start-auto">
-        <div>
+      <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-3 md:col-start-auto md:row-start-auto">
+        <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-hueso text-gris">
+          {imagen && !imagenRota ? (
+            <img
+              src={imagen}
+              alt={nombre}
+              loading="lazy"
+              className="size-full object-cover"
+              onError={() => setImagenRota(true)}
+            />
+          ) : (
+            <FiPackage aria-hidden="true" className="size-5" />
+          )}
+        </div>
+        <div className="min-w-0">
           <div className={`mb-0.5 text-[0.56rem] fonr-extrabold uppercase tracking-[0.14rem] text-gris`}>{categoria}</div>
           <div className="text-[0.82rem] font-semibold leading-tight">{nombre}</div>
           <div
