@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
 import Portada from "../PortadaCarrito";
+import PantallaRedireccionPago from "../shared/PantallaRedireccionPago";
 import ListaCarrito from "../ListaCarrito";
 import {
   ENVIO_GRATIS_DESDE,
@@ -67,6 +68,9 @@ const Carrito = () => {
   const [error, setError] = useState("");
   const [procesandoPago, setProcesandoPago] = useState(false);
   const [pagoIniciado, setPagoIniciado] = useState(false);
+  const [redirigiendo, setRedirigiendo] = useState(false);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const temporizadorRedireccion = useRef<number | null>(null);
 
   const cantidadProductos = totalUnidades(productos);
   const subtotal = productos.reduce(
@@ -128,6 +132,21 @@ const Carrito = () => {
 
     void cargar();
   }, [isAuthenticated, setCantidadCarrito]);
+
+  useEffect(
+    () => () => {
+      if (temporizadorRedireccion.current !== null) {
+        window.clearTimeout(temporizadorRedireccion.current);
+      }
+    },
+    [],
+  );
+
+  const cancelarRedireccion = () => {
+    setRedirigiendo(false);
+    setProcesandoPago(false);
+    setPagoIniciado(false);
+  };
 
   const aplicarRespuesta = async (respuesta: Response | undefined) => {
     if (!respuesta) {
@@ -232,12 +251,14 @@ const Carrito = () => {
 
     setPagoIniciado(true);
     setProcesandoPago(true);
+    setCheckoutUrl(null);
+    setRedirigiendo(true);
 
     try {
       const respuesta = await crearOrdenPago({ tipoEnvio, datosEnvio });
 
       if (!respuesta) {
-        setPagoIniciado(false);
+        cancelarRedireccion();
         await Swal.fire({
           text: "No se pudo conectar con el servidor.",
           icon: "error",
@@ -248,7 +269,7 @@ const Carrito = () => {
       const datos = await respuesta.json().catch(() => null);
 
       if (!respuesta.ok) {
-        setPagoIniciado(false);
+        cancelarRedireccion();
         await Swal.fire({
           text: datos?.mensaje ?? "No se pudo iniciar el pago.",
           icon: "error",
@@ -256,10 +277,10 @@ const Carrito = () => {
         return;
       }
 
-      const checkoutUrl = datos?.checkout_url;
+      const urlPago = datos?.checkout_url;
 
-      if (typeof checkoutUrl !== "string" || checkoutUrl === "") {
-        setPagoIniciado(false);
+      if (typeof urlPago !== "string" || urlPago === "") {
+        cancelarRedireccion();
         await Swal.fire({
           text: "Mercado Pago no devolvió la URL de pago.",
           icon: "error",
@@ -267,20 +288,23 @@ const Carrito = () => {
         return;
       }
 
-      window.location.assign(checkoutUrl);
+      setCheckoutUrl(urlPago);
+      temporizadorRedireccion.current = window.setTimeout(() => {
+        window.location.assign(urlPago);
+      }, 1200);
     } catch {
-      setPagoIniciado(false);
+      cancelarRedireccion();
       await Swal.fire({
         text: "No se pudo iniciar el pago.",
         icon: "error",
       });
-    } finally {
-      setProcesandoPago(false);
     }
   };
 
   return (
     <div className="bg-hueso font-sans text-negro antialiased">
+      {redirigiendo && <PantallaRedireccionPago url={checkoutUrl} />}
+
       <Portada
         cantidadProductos={cantidadProductos}
         pasosCompletados={pasosCompletados}
