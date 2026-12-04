@@ -1,13 +1,8 @@
-import type { DetalleOrden, EstadoPago } from '../interfaces/EstadoCompra';
-
-// Datos de ejemplo mientras el backend no exponga el detalle de la orden.
-// Cuando exista un GET /orden/:id, este objeto se reemplaza por la respuesta real.
-export const ORDEN_DEMO: DetalleOrden = {
-  numeroOrden: '#FS-000123',
-  cantidadProductos: 4,
-  envio: 'a domicilio',
-  total: 100300,
-};
+import type {
+  DetalleOrden,
+  EstadoPago,
+  OrdenBackend,
+} from '../interfaces/EstadoCompra';
 
 const ESTADOS_APROBADO = ['approved', 'aprobado', 'success', 'accredited'];
 const ESTADOS_PENDIENTE = ['pending', 'in_process', 'authorized', 'pendiente'];
@@ -38,12 +33,26 @@ export const estadoDesdeUrl = (parametros: URLSearchParams): EstadoPago | null =
   normalizarEstado(parametros.get('status')) ??
   normalizarEstado(parametros.get('collection_status'));
 
-// El número de orden sale de external_reference. Si no viene, se usa el
-// payment_id o el dato de ejemplo para que la pantalla siempre tenga contexto.
-export const leerDetalleDesdeUrl = (parametros: URLSearchParams): DetalleOrden => {
-  const referencia = parametros.get('external_reference')?.trim();
-  const pago = parametros.get('payment_id')?.trim();
-  const numeroOrden = referencia || (pago ? `#${pago}` : ORDEN_DEMO.numeroOrden);
+export const leerOrdenIdDesdeUrl = (
+  parametros: URLSearchParams,
+): string | null => {
+  const valor =
+    parametros.get('orden')?.trim() ||
+    parametros.get('external_reference')?.trim();
 
-  return { ...ORDEN_DEMO, numeroOrden };
+  if (!valor || !/^[a-f\d]{24}$/i.test(valor)) return null;
+
+  return valor;
 };
+
+export const detalleDesdeOrden = (orden: OrdenBackend): DetalleOrden => ({
+  numeroOrden: `#${orden._id.slice(-8).toUpperCase()}`,
+  cantidadProductos: orden.items.reduce(
+    (total, item) => total + item.cantidad,
+    0,
+  ),
+  envio: orden.tipoEnvio === 'retiro' ? 'retiro en el local' : 'a domicilio',
+  total: orden.montoTotal,
+  estado: orden.estado,
+  items: orden.items,
+});

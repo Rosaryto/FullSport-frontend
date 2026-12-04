@@ -1,8 +1,18 @@
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { IconType } from 'react-icons';
-import { FiArrowLeft, FiCheck, FiClock, FiX } from 'react-icons/fi';
-import type { EstadoPago as EstadoPagoTipo } from '../../interfaces/EstadoCompra';
-import { estadoDesdeUrl, leerDetalleDesdeUrl } from '../../helpers/estadoPago';
+import { FiArrowLeft, FiCheck, FiClock, FiShoppingBag, FiX } from 'react-icons/fi';
+import type {
+  DetalleOrden,
+  EstadoPago as EstadoPagoTipo,
+  OrdenBackend,
+} from '../../interfaces/EstadoCompra';
+import {
+  detalleDesdeOrden,
+  estadoDesdeUrl,
+  leerOrdenIdDesdeUrl,
+} from '../../helpers/estadoPago';
+import { obtenerOrden } from '../../helpers/queries';
 import { useAuth } from '../../context/AuthContext';
 
 interface EstadoPagoProps {
@@ -47,12 +57,6 @@ const CONFIG: Record<EstadoPagoTipo, ConfiguracionEstado> = {
   },
 };
 
-const ESTADOS = [
-  { id: 'aprobado', texto: 'Aprobado', ruta: '/pago/exito' },
-  { id: 'pendiente', texto: 'Pendiente', ruta: '/pago/pendiente' },
-  { id: 'rechazado', texto: 'Rechazado', ruta: '/pago/error' },
-] as const;
-
 const precioARS = new Intl.NumberFormat('es-AR', {
   style: 'currency',
   currency: 'ARS',
@@ -66,12 +70,78 @@ const EstadoPago = ({ estado, onOpenLogin }: EstadoPagoProps) => {
   const [parametros] = useSearchParams();
   const { isAuthenticated } = useAuth();
 
+  const [detalle, setDetalle] = useState<DetalleOrden | null>(null);
+  const [errorOrden, setErrorOrden] = useState('');
+  const [cargandoOrden, setCargandoOrden] = useState(false);
+
   // La ruta define el estado por defecto; si Mercado Pago manda status por
   // query param, ese valor tiene prioridad para reflejar el resultado real.
   const estadoFinal = estadoDesdeUrl(parametros) ?? estado;
   const config = CONFIG[estadoFinal];
   const { Icono } = config;
-  const detalle = leerDetalleDesdeUrl(parametros);
+
+  const ordenId = leerOrdenIdDesdeUrl(parametros);
+
+  useEffect(() => {
+    if (!ordenId) {
+      setDetalle(null);
+      setErrorOrden('');
+      setCargandoOrden(false);
+      return;
+    }
+
+    if (!isAuthenticated) {
+      setDetalle(null);
+      setErrorOrden('Iniciá sesión para ver el detalle de tu orden.');
+      setCargandoOrden(false);
+      return;
+    }
+
+    let activo = true;
+    setCargandoOrden(true);
+    setErrorOrden('');
+
+    const cargarOrden = async () => {
+      const respuesta = await obtenerOrden(ordenId);
+      if (!activo) return;
+
+      if (!respuesta) {
+        setDetalle(null);
+        setErrorOrden('No pudimos conectar con el servidor.');
+        setCargandoOrden(false);
+        return;
+      }
+
+      if (!respuesta.ok) {
+        setDetalle(null);
+        setErrorOrden(
+          respuesta.status === 401
+            ? 'Iniciá sesión para ver el detalle de tu orden.'
+            : 'No encontramos el detalle de esta orden.',
+        );
+        setCargandoOrden(false);
+        return;
+      }
+
+      const orden: OrdenBackend = await respuesta.json();
+      if (!activo) return;
+
+      setDetalle(detalleDesdeOrden(orden));
+      setCargandoOrden(false);
+    };
+
+    void cargarOrden();
+
+    return () => {
+      activo = false;
+    };
+  }, [ordenId, isAuthenticated]);
+
+  const textoNumeroOrden =
+    detalle?.numeroOrden ?? (cargandoOrden ? 'Cargando…' : '—');
+  const textoCantidad = detalle ? String(detalle.cantidadProductos) : '—';
+  const textoEnvio = detalle?.envio ?? '—';
+  const textoTotal = detalle ? precioARS.format(detalle.total) : '—';
 
   return (
     <main className="min-h-screen bg-hueso text-negro">
@@ -132,31 +202,68 @@ const EstadoPago = ({ estado, onOpenLogin }: EstadoPagoProps) => {
             {config.subtitulo}
           </p>
 
+          {errorOrden && (
+            <p
+              role="alert"
+              className="mx-auto mt-4 max-w-md text-sm font-semibold text-coral"
+            >
+              {errorOrden}
+            </p>
+          )}
+
           <dl className="mt-8 rounded-2xl bg-hueso px-5 py-4 text-left text-sm sm:px-7">
             <div className="flex items-center justify-between gap-4 border-b border-negro/10 py-2.5">
               <dt className="text-gris">N° de orden</dt>
               <dd className="max-w-[60%] truncate font-mono text-xs font-bold text-negro sm:text-sm">
-                {detalle.numeroOrden}
+                {textoNumeroOrden}
               </dd>
             </div>
 
             <div className="flex items-center justify-between gap-4 border-b border-negro/10 py-2.5">
               <dt className="text-gris">Productos</dt>
-              <dd className="font-extrabold">{detalle.cantidadProductos}</dd>
+              <dd className="font-extrabold">{textoCantidad}</dd>
             </div>
 
             <div className="flex items-center justify-between gap-4 border-b border-negro/10 py-2.5">
               <dt className="text-gris">Envío</dt>
-              <dd className="font-extrabold">{detalle.envio}</dd>
+              <dd className="font-extrabold">{textoEnvio}</dd>
             </div>
 
             <div className="flex items-end justify-between gap-4 pt-3">
               <dt className="text-gris">Total</dt>
               <dd className="font-titulo text-2xl leading-none sm:text-3xl">
-                {precioARS.format(detalle.total)}
+                {textoTotal}
               </dd>
             </div>
           </dl>
+
+          {detalle && detalle.items.length > 0 && (
+            <div className="mt-4 rounded-2xl bg-hueso px-5 py-4 text-left text-sm sm:px-7">
+              <p className="text-[0.65rem] font-extrabold uppercase tracking-wider text-gris">
+                Productos de la orden
+              </p>
+              <ul className="mt-2 divide-y divide-negro/10">
+                {detalle.items.map((item, indice) => (
+                  <li
+                    key={item._id ?? `${item.nombre}-${indice}`}
+                    className="flex items-center justify-between gap-3 py-2.5"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold text-negro">
+                        {item.nombre}
+                      </span>
+                      <span className="text-xs text-gris">
+                        {item.cantidad} × {precioARS.format(item.precioUnitario)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 font-extrabold">
+                      {precioARS.format(item.precioUnitario * item.cantidad)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
@@ -176,29 +283,14 @@ const EstadoPago = ({ estado, onOpenLogin }: EstadoPagoProps) => {
 
         </article>
 
-        {/* Selector de estados: solo para revisar las variantes en desarrollo */}
-        {import.meta.env.DEV && (
-          <nav
-            aria-label="Ver estados de pago"
-            className="mt-8 flex flex-wrap items-center justify-center gap-2 text-[0.65rem] font-semibold uppercase tracking-wider text-gris"
+        <div className="mt-8 flex justify-center">
+          <Link
+            to="/mis-compras"
+            className={`${clasePill} border border-negro bg-negro text-lima hover:brightness-125`}
           >
-            <span>Ver estados:</span>
-            {ESTADOS.map(({ id, texto, ruta }) => (
-              <Link
-                key={id}
-                to={ruta}
-                aria-current={estadoFinal === id ? 'page' : undefined}
-                className={`${clasePill} border ${
-                  estadoFinal === id
-                    ? 'border-negro bg-negro text-blanco'
-                    : 'border-negro/20 text-negro hover:border-negro'
-                }`}
-              >
-                {texto}
-              </Link>
-            ))}
-          </nav>
-        )}
+            <FiShoppingBag aria-hidden="true" /> Ver mis compras
+          </Link>
+        </div>
       </div>
 
 

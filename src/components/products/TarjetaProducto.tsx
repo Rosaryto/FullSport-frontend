@@ -3,9 +3,12 @@ import { Link } from 'react-router';
 import { FiCheck, FiHeart, FiPackage } from 'react-icons/fi';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../context/AuthContext';
+import { useAppContext } from '../../context/AppContext';
 import { useFavoritos } from '../../context/FavoritosContext';
 import type { Producto } from '../../interfaces/Producto';
 import { STOCK_BAJO } from '../../datosProductosCarrito/ProductoCarrito';
+import { agregarAlCarrito as agregarProductoAlCarrito } from '../../helpers/queries';
+import type { CarritoBackend } from '../../datosProductosCarrito/TiposProductoCarrito';
 
 // Tarjeta de producto reutilizable. Reproduce el diseño y el comportamiento
 // de la tarjeta de GrillaProductos (catálogo del inicio): badge de stock,
@@ -20,13 +23,74 @@ interface TarjetaProductoProps {
 const TarjetaProducto = ({ producto }: TarjetaProductoProps) => {
   const favoritos = useFavoritos();
   const { isAuthenticated } = useAuth();
+  const { setCantidadCarrito } = useAppContext();
   const [enCarrito, setEnCarrito] = useState(false);
+  const [agregando, setAgregando] = useState(false);
 
   const esFavorito = favoritos.productos.some(({ _id }) => _id === producto._id);
   const agotado = producto.stock === 0;
   const stockBajo = producto.stock > 0 && producto.stock <= STOCK_BAJO;
   const textoStock = agotado ? 'Sin stock' : stockBajo ? `Quedan ${producto.stock}` : 'En stock';
-  const textoCompra = agotado ? 'Agotado' : enCarrito ? 'En carrito' : 'Comprar';
+  const textoCompra = agotado
+    ? 'Agotado'
+    : agregando
+      ? 'Agregando…'
+      : enCarrito
+        ? 'En carrito'
+        : 'Comprar';
+
+  const agregarProducto = async () => {
+    if (!isAuthenticated) {
+      void Swal.fire({ text: 'Iniciá sesión para agregar productos al carrito.', icon: 'info' });
+      return;
+    }
+
+    if (enCarrito || agregando || agotado) return;
+
+    if (!/^[a-f\d]{24}$/i.test(producto._id)) {
+      void Swal.fire({ text: 'Este producto no se puede agregar al carrito.', icon: 'info' });
+      return;
+    }
+
+    setAgregando(true);
+
+    try {
+      const respuesta = await agregarProductoAlCarrito(producto._id, 1);
+
+      if (!respuesta) {
+        await Swal.fire({ text: 'No se pudo conectar con el servidor.', icon: 'error' });
+        return;
+      }
+
+      const datos = await respuesta.json().catch(() => null);
+
+      if (!respuesta.ok) {
+        await Swal.fire({
+          text: datos?.mensaje ?? 'No se pudo agregar el producto al carrito.',
+          icon: 'error',
+        });
+        return;
+      }
+
+      const carrito = datos as CarritoBackend;
+      const total = carrito.items.reduce(
+        (acumulado, item) => acumulado + item.cantidad,
+        0,
+      );
+      setCantidadCarrito(total);
+      setEnCarrito(true);
+
+      void Swal.fire({
+        title: 'Agregado al carrito',
+        text: producto.nombre,
+        icon: 'success',
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    } finally {
+      setAgregando(false);
+    }
+  };
 
   return (
     <li className="relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-black/10 bg-white transition duration-200 ease-out hover:translate-y-[3px] hover:scale-[0.99] hover:border-[#A1A1A6] hover:shadow-[inset_0_2px_8px_rgba(161,161,166,0.5)]">
@@ -65,10 +129,10 @@ const TarjetaProducto = ({ producto }: TarjetaProductoProps) => {
         <button
           type="button"
           aria-label={`${textoCompra}: ${producto.nombre}`}
-          aria-disabled={enCarrito || agotado}
-          disabled={agotado}
+          aria-disabled={enCarrito || agotado || agregando}
+          disabled={agotado || agregando}
           className="relative z-10 flex min-h-11 items-center justify-center gap-1 rounded-md bg-negro px-2 text-sm font-semibold text-white aria-disabled:bg-lima aria-disabled:text-negro disabled:bg-hueso disabled:text-negro/60"
-          onClick={() => { if (!enCarrito && !agotado) setEnCarrito(true); }}
+          onClick={() => void agregarProducto()}
         >
           {!agotado && enCarrito && <FiCheck aria-hidden="true" />}
           {textoCompra}
