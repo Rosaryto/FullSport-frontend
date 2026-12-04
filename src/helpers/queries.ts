@@ -249,3 +249,16 @@ export const obtenerOrden = async (id: string) => {
     console.error(error);
   }
 };
+
+// Lista todas las órdenes del usuario autenticado
+export const listarOrdenes = async () => {
+  try {
+    const respuesta = await fetch(urlOrdenes, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};

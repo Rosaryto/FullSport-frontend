@@ -20,6 +20,7 @@ import DetalleProducto from "./components/pages/DetalleProducto";
 import Carrito from "./components/pages/Carrito";
 import Favoritos from "./components/pages/Favoritos";
 import Busqueda from "./components/pages/Busqueda";
+import MisCompras from "./components/pages/MisCompras";
 import RecuperarPassword from "./components/pages/RecuperarPassword.tsx";
 import Contacto from "./components/pages/Contacto";
 import Ayuda from "./components/pages/Ayuda";
@@ -126,6 +127,7 @@ function AppContent() {
         <Route path="/producto/:id" element={<DetalleProducto />} />
         <Route path="/carrito" element={<Carrito />} />
         <Route path="/favoritos" element={<Favoritos />} />
+        <Route path="/mis-compras" element={<MisCompras />} />
         <Route path="/busqueda" element={<Busqueda />} />
         <Route
           path={RUTA_RECUPERACION}

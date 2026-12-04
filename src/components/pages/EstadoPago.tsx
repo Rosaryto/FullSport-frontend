@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { IconType } from 'react-icons';
-import { FiArrowLeft, FiCheck, FiClock, FiX } from 'react-icons/fi';
+import { FiArrowLeft, FiCheck, FiClock, FiShoppingBag, FiX } from 'react-icons/fi';
 import type {
   DetalleOrden,
   EstadoPago as EstadoPagoTipo,
@@ -56,12 +56,6 @@ const CONFIG: Record<EstadoPagoTipo, ConfiguracionEstado> = {
     accionSecundaria: { texto: 'Contactanos', destino: '/contacto' },
   },
 };
-
-const ESTADOS = [
-  { id: 'aprobado', texto: 'Aprobado', ruta: '/pago/exito' },
-  { id: 'pendiente', texto: 'Pendiente', ruta: '/pago/pendiente' },
-  { id: 'rechazado', texto: 'Rechazado', ruta: '/pago/error' },
-] as const;
 
 const precioARS = new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -289,29 +283,14 @@ const EstadoPago = ({ estado, onOpenLogin }: EstadoPagoProps) => {
 
         </article>
 
-        {/* Selector de estados: solo para revisar las variantes en desarrollo */}
-        {import.meta.env.DEV && (
-          <nav
-            aria-label="Ver estados de pago"
-            className="mt-8 flex flex-wrap items-center justify-center gap-2 text-[0.65rem] font-semibold uppercase tracking-wider text-gris"
+        <div className="mt-8 flex justify-center">
+          <Link
+            to="/mis-compras"
+            className={`${clasePill} border border-negro bg-negro text-lima hover:brightness-125`}
           >
-            <span>Ver estados:</span>
-            {ESTADOS.map(({ id, texto, ruta }) => (
-              <Link
-                key={id}
-                to={ruta}
-                aria-current={estadoFinal === id ? 'page' : undefined}
-                className={`${clasePill} border ${
-                  estadoFinal === id
-                    ? 'border-negro bg-negro text-blanco'
-                    : 'border-negro/20 text-negro hover:border-negro'
-                }`}
-              >
-                {texto}
-              </Link>
-            ))}
-          </nav>
-        )}
+            <FiShoppingBag aria-hidden="true" /> Ver mis compras
+          </Link>
+        </div>
       </div>
 
 
