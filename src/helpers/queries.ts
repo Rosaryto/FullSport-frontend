@@ -27,9 +27,9 @@ export const listarProductos = async (
 };
 
 // Productos marcados como destacados en el panel (los usa el slider del inicio)
-export const listarDestacados = async () => {
+export const listarDestacados = async (limite = 10) => {
   try {
-    const respuesta = await fetch(`${urlProductos}?destacado=true&limite=10`);
+    const respuesta = await fetch(`${urlProductos}?destacado=true&limite=${limite}`);
     return respuesta;
   } catch (error) {
     console.error(error);
