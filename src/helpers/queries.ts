@@ -237,3 +237,15 @@ export const crearOrdenPago = async (datos: CrearOrdenPayload) => {
     console.error(error);
   }
 };
+
+export const obtenerOrden = async (id: string) => {
+  try {
+    const respuesta = await fetch(`${urlOrdenes}/${id}`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};
