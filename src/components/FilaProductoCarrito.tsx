@@ -2,6 +2,12 @@ import { STOCK_BAJO } from '../datosProductosCarrito/ProductoCarrito';
 import type { ProductoCarrito } from '../datosProductosCarrito/TiposProductoCarrito';
 import { FaTrash } from 'react-icons/fa';
 
+const precioARS = new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS',
+  maximumFractionDigits: 0,
+});
+
 interface FilaProductoProps {
   producto: ProductoCarrito;
   onCambiarCantidad: (cantidad: number) => void;
@@ -62,22 +68,22 @@ export default function FilaProductoCarrito({ producto, onCambiarCantidad, onEli
       {/* Precio unitario */}
       <div className="col-start-1 row-start-3 text-[0.75rem] text-gris md:col-start-auto md:row-start-auto">
         <span className="mr-1.5 text-[0.62rem] md:hidden">Precio</span>
-        {"$ 100.000"}
+        {precioARS.format(precio)}
       </div>
 
       {/* Subtotal */}
       <div className="col-start-2 row-span-2 row-start-2 self-center text-right font-titulo text-[1.35rem] md:col-start-auto md:row-span-1 md:row-start-auto md:text-left md:text-[1.15rem]">
         <span className={`mb-0.5 block font-sans md:hidden text-[0.56rem] fonr-extrabold uppercase tracking-[0.14rem] text-gris`}>Subtotal</span>
-        {'$' + (precio * cantidad)}
+        {precioARS.format(precio * cantidad)}
       </div>
 
       {/* Eliminar */}
       <button
         onClick={onEliminar}
         aria-label={`Eliminar ${nombre}`}
-        className="col-start-2 row-start-1 grid size-[30px] place-items-center self-start justify-self-end rounded-full border border-borde text-negro transition hover:border-coral hover:text-coral md:col-start-auto md:row-start-auto md:self-center"
+        className="col-start-2 row-start-1 grid size-[30px] place-items-center self-start justify-self-end rounded-full border border-borde text-negro opacity-75 transition hover:border-coral hover:text-coral hover:opacity-100 md:col-start-auto md:row-start-auto md:self-center"
       >
-          <a href="#" aria-label="Delete" className="opacity-75 hover:opacity-100"><FaTrash size={15} /></a>
+        <FaTrash size={15} />
       </button>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext.tsx";
 import LoginModal from "./auth/LoginModal.tsx";
 import RegisterModal from "./auth/RegisterModal.tsx";
@@ -33,6 +33,7 @@ import AdminCategorias from "./components/pages/administrador/AdminCategorias";
 import AdminUsuarios from "./components/pages/administrador/AdminUsuarios";
 import Error404 from "./components/pages/Error404";
 import ProtectorAdmin from "./components/routes/ProtectorAdmin";
+import { obtenerCarrito } from "./helpers/queries";
 
 const RUTA_RECUPERACION = "/RecuperarPassword";
 
@@ -44,6 +45,33 @@ function AppContent() {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
   const [isLoginOpen, setIsLoginOpen] = useState(true);
+
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) return;
+
+    let activo = true;
+
+    const cargarContadorCarrito = async () => {
+      const respuesta = await obtenerCarrito();
+      if (!activo || !respuesta?.ok) return;
+
+      const datos = await respuesta.json().catch(() => null);
+      if (!activo || !Array.isArray(datos?.items)) return;
+
+      const total = datos.items.reduce(
+        (acumulado: number, item: { cantidad: number }) =>
+          acumulado + item.cantidad,
+        0,
+      );
+      setCantidadCarrito(total);
+    };
+
+    void cargarContadorCarrito();
+
+    return () => {
+      activo = false;
+    };
+  }, [isAuthenticated, isLoading]);
 
   const rutaActual = location.pathname.toLowerCase().replace(/\/+$/, "");
   const enAtencion = rutaActual === "/contacto" || rutaActual === "/ayuda";
@@ -79,7 +107,7 @@ function AppContent() {
   return (
     <AppContext.Provider
       value={{
-        cantidadCarrito,
+        cantidadCarrito: isAuthenticated ? cantidadCarrito : 0,
         setCantidadCarrito,
       }}
     >
