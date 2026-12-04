@@ -2,8 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import Swal from 'sweetalert2';
 import { FiHeart, FiMinus, FiPlus } from 'react-icons/fi';
-import { listarProductos, obtenerProducto } from '../../helpers/queries';
+import {
+  agregarAlCarrito as agregarProductoAlCarrito,
+  listarProductos,
+  obtenerProducto,
+} from '../../helpers/queries';
 import type { Producto } from '../../interfaces/Producto';
+import type { CarritoBackend } from '../../datosProductosCarrito/TiposProductoCarrito';
 import { useAuth } from '../../context/AuthContext';
 import { useFavoritos } from '../../context/FavoritosContext';
 import { useAppContext } from '../../context/AppContext';
@@ -46,7 +51,7 @@ const TarjetaRelacionado = ({ producto }: { producto: Producto }) => {
 
 const DetalleProducto = () => {
   const { id } = useParams();
-  const { cantidadCarrito, setCantidadCarrito } = useAppContext();
+  const { setCantidadCarrito } = useAppContext();
   const { isAuthenticated } = useAuth();
   const favoritos = useFavoritos();
 
@@ -107,11 +112,41 @@ const DetalleProducto = () => {
     if (producto && cantidad < producto.stock) setCantidad(cantidad + 1);
   };
 
-  const agregarAlCarrito = () => {
+  const agregarAlCarrito = async () => {
     if (!producto) return;
-    // Por ahora solo suma al contador del menú. El carrito real lo arma P08.
-    setCantidadCarrito(cantidadCarrito + cantidad);
-    Swal.fire({
+
+    if (!isAuthenticated) {
+      void Swal.fire({ text: 'Iniciá sesión para agregar productos al carrito.', icon: 'info' });
+      return;
+    }
+
+    if (!/^[a-f\d]{24}$/i.test(producto._id)) {
+      void Swal.fire({ text: 'Este producto de prueba no se puede agregar al carrito.', icon: 'info' });
+      return;
+    }
+
+    const respuesta = await agregarProductoAlCarrito(producto._id, cantidad);
+
+    if (!respuesta) {
+      void Swal.fire({ text: 'No se pudo conectar con el servidor.', icon: 'error' });
+      return;
+    }
+
+    const datos = await respuesta.json().catch(() => null);
+
+    if (!respuesta.ok) {
+      void Swal.fire({
+        text: datos?.mensaje ?? 'No se pudo agregar el producto al carrito.',
+        icon: 'error',
+      });
+      return;
+    }
+
+    const carrito = datos as CarritoBackend;
+    const total = carrito.items.reduce((acumulado, item) => acumulado + item.cantidad, 0);
+    setCantidadCarrito(total);
+
+    void Swal.fire({
       title: 'Agregado al carrito',
       text: `${cantidad} x ${producto.nombre}`,
       icon: 'success',

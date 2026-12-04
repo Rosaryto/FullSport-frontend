@@ -1,6 +1,12 @@
 
+import { useState } from 'react';
 import { ENVIO_GRATIS_DESDE } from '../datosProductosCarrito/ProductoCarrito';
 import type { CampoEnvio, DatosEnvio as Datos, TipoEnvio } from '../datosProductosCarrito/TiposProductoCarrito';
+import {
+  REGLAS_ENVIO,
+  sanitizarCampo,
+  validarDatosEnvio,
+} from '../helpers/validarDatosEnvio';
 
 interface DefinicionCampo {
   id: CampoEnvio;
@@ -39,7 +45,13 @@ interface DatosEnvioProps {
 }
 
 export default function DatosEnvio({ tipoEnvio, onCambiarTipo, datos, onCambiarDato }: DatosEnvioProps) {
+  const [tocados, setTocados] = useState<Partial<Record<CampoEnvio, boolean>>>({});
   const camposVisibles = CAMPOS.filter((c) => tipoEnvio === 'domicilio' || !c.soloDomicilio);
+  const errores = validarDatosEnvio(datos, tipoEnvio);
+
+  const marcarTocado = (campo: CampoEnvio): void => {
+    setTocados((actuales) => ({ ...actuales, [campo]: true }));
+  };
 
   return (
     <div className={`rounded-[20px] bg-white px-4 py-4.5 md:px-5 md:pt-5`}>
@@ -76,22 +88,44 @@ export default function DatosEnvio({ tipoEnvio, onCambiarTipo, datos, onCambiarD
       </div>
 
       <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
-        {camposVisibles.map((campo) => (
-          <div key={campo.id}>
-            <label htmlFor={campo.id} className="mb-1.5 block text-[0.7rem] font-semibold">
-              {campo.etiqueta}
-            </label>
-            <input
-              id={campo.id}
-              type={campo.tipo ?? 'text'}
-              placeholder={campo.placeholder}
-              autoComplete={campo.autoComplete}
-              value={datos[campo.id] ?? ''}
-              onChange={(e) => onCambiarDato(campo.id, e.target.value)}
-              className="w-full rounded-lg border border-borde bg-blanco px-3 py-2 text-base outline-none transition placeholder:text-[#8d8d92] focus:border-negro focus:ring-3 focus:ring-lima/55 md:text-[0.78rem]"
-            />
-          </div>
-        ))}
+        {camposVisibles.map((campo) => {
+          const regla = REGLAS_ENVIO[campo.id];
+          const error = tocados[campo.id] ? errores[campo.id] : undefined;
+
+          return (
+            <div key={campo.id}>
+              <label htmlFor={campo.id} className="mb-1.5 block text-[0.7rem] font-semibold">
+                {campo.etiqueta}
+                <span className="text-coral" aria-hidden="true"> *</span>
+              </label>
+              <input
+                id={campo.id}
+                type={campo.tipo ?? 'text'}
+                placeholder={campo.placeholder}
+                autoComplete={campo.autoComplete}
+                value={datos[campo.id] ?? ''}
+                onChange={(e) => onCambiarDato(campo.id, sanitizarCampo(campo.id, e.target.value))}
+                onBlur={() => marcarTocado(campo.id)}
+                required={regla.obligatorio}
+                maxLength={regla.maxLength}
+                minLength={regla.minLength}
+                inputMode={regla.inputMode}
+                pattern={regla.pattern.source}
+                aria-required={regla.obligatorio}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? `${campo.id}-error` : undefined}
+                className={`w-full rounded-lg border bg-blanco px-3 py-2 text-base outline-none transition placeholder:text-[#8d8d92] focus:ring-3 focus:ring-lima/55 md:text-[0.78rem] ${
+                  error ? 'border-coral focus:border-coral' : 'border-borde focus:border-negro'
+                }`}
+              />
+              {error && (
+                <p id={`${campo.id}-error`} role="alert" className="mt-1 text-[0.64rem] font-semibold text-coral">
+                  {error}
+                </p>
+              )}
+            </div>
+          );
+        })}
       </form>
     </div>
   );

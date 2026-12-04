@@ -1,12 +1,24 @@
-
-
 interface ResumenProps {
   cantidadProductos: number;
   subtotal: number;
   costoEnvio: number;
+  onPagar?: () => void;
+  procesando?: boolean;
 }
 
-export default function Resumen({ cantidadProductos, subtotal, costoEnvio }: ResumenProps) {
+const precioARS = new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS',
+  maximumFractionDigits: 0,
+});
+
+export default function Resumen({
+  cantidadProductos,
+  subtotal,
+  costoEnvio,
+  onPagar,
+  procesando = false,
+}: ResumenProps) {
   const total = subtotal + costoEnvio;
   const vacio = cantidadProductos === 0;
   const fila = 'mb-3 flex justify-between text-[0.75rem] text-[#c9c9cc]';
@@ -17,24 +29,30 @@ export default function Resumen({ cantidadProductos, subtotal, costoEnvio }: Res
 
       <div className={fila}>
         <span>Subtotal ({cantidadProductos} {cantidadProductos === 1 ? 'producto' : 'productos'})</span>
-        <strong className="font-extrabold text-blanco">{subtotal}</strong>
+        <strong className="font-extrabold text-blanco">{precioARS.format(subtotal)}</strong>
       </div>
       <div className={fila}>
         <span>Envío</span>
         {costoEnvio === 0 ? (
           <strong className="font-extrabold text-lima">Gratis</strong>
         ) : (
-          <strong className="font-extrabold text-white">{costoEnvio}</strong>
+          <strong className="font-extrabold text-white">{precioARS.format(costoEnvio)}</strong>
         )}
       </div>
 
       <div className="mb-3.5 mt-4 flex items-end justify-between border-t border-[#2a2a2c] pt-3.5 text-[0.78rem] font-extrabold">
         <span>Total</span>
-        <span className="font-titulo text-[2.3rem] font-normal leading-none text-lima">{total}</span>
+        <span className="font-titulo text-[2.3rem] font-normal leading-none text-lima">{precioARS.format(total)}</span>
       </div>
 
-      <button className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-lima px-5.5 py-3.25 text-[0.7rem] font-extrabold uppercase tracking-[0.08em] text-negro transition hover:enabled:-translate-y-px hover:enabled:brightness-105 disabled:cursor-not-allowed disabled:opacity-40" disabled={vacio}>
-        Pagar con Mercado Pago <i className="bi bi-arrow-right" aria-hidden="true" />
+      <button
+        type="button"
+        onClick={onPagar}
+        className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-lima px-5.5 py-3.25 text-[0.7rem] font-extrabold uppercase tracking-[0.08em] text-negro transition hover:enabled:-translate-y-px hover:enabled:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
+        disabled={vacio || procesando}
+      >
+        {procesando ? 'Procesando...' : 'Pagar con Mercado Pago'}{' '}
+        {!procesando && <i className="bi bi-arrow-right" aria-hidden="true" />}
       </button>
 
       <div className="mt-3.5 flex gap-2.5 rounded-[10px] bg-gris-oscuro px-3.5 py-3">

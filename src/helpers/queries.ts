@@ -1,10 +1,13 @@
 import type { CategoriaFormulario } from '../interfaces/Categoria';
 import type { ProductoFormulario } from '../interfaces/Producto';
+import type { CrearOrdenPayload } from '../datosProductosCarrito/TiposProductoCarrito';
 
 // Todas las peticiones al backend van en este archivo
 const urlBase = import.meta.env.VITE_API_FULLSPORT;
 const urlProductos = urlBase + '/productos';
 const urlCategorias = urlBase + '/categorias';
+const urlCarrito = urlBase + '/carrito';
+const urlOrdenes = urlBase + '/ordenes';
 
 export const listarProductos = async (
   pagina = 1,
@@ -149,6 +152,109 @@ export const borrarCategoria = async (id: string) => {
   try {
     const respuesta = await fetch(`${urlCategorias}/${id}`, {
       method: 'DELETE',
+      credentials: 'include',
+    });
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+// Carrito: todas las rutas requieren sesión (cookie HttpOnly)
+export const obtenerCarrito = async () => {
+  try {
+    const respuesta = await fetch(urlCarrito, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+export const agregarAlCarrito = async (productoId: string, cantidad = 1) => {
+  try {
+    const respuesta = await fetch(urlCarrito, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ productoId, cantidad }),
+    });
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+export const restarUnidadCarrito = async (productoId: string) => {
+  try {
+    const respuesta = await fetch(`${urlCarrito}/productos/${productoId}/restar`, {
+      method: 'PATCH',
+      credentials: 'include',
+    });
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+export const eliminarProductoCarrito = async (productoId: string) => {
+  try {
+    const respuesta = await fetch(`${urlCarrito}/productos/${productoId}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+export const vaciarCarrito = async () => {
+  try {
+    const respuesta = await fetch(urlCarrito, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+// Crea la orden en el backend y devuelve la orden de Mercado Pago con checkout_url
+export const crearOrdenPago = async (datos: CrearOrdenPayload) => {
+  try {
+    const respuesta = await fetch(urlOrdenes, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(datos),
+    });
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+export const obtenerOrden = async (id: string) => {
+  try {
+    const respuesta = await fetch(`${urlOrdenes}/${id}`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+// Lista todas las órdenes del usuario autenticado
+export const listarOrdenes = async () => {
+  try {
+    const respuesta = await fetch(urlOrdenes, {
+      method: 'GET',
       credentials: 'include',
     });
     return respuesta;
