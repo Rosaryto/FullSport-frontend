@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { FiShoppingBag } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiShoppingBag } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
 import { listarOrdenes } from "../../helpers/queries";
 import type { EstadoOrden, OrdenBackend } from "../../interfaces/EstadoCompra";
@@ -54,6 +54,30 @@ const numeroOrden = (id: string) => `#FS-${id.slice(-6).toUpperCase()}`;
 
 const COLUMNAS = "md:grid-cols-[1.1fr_1fr_1fr_1fr_1.6fr_auto]";
 
+const ORDENES_POR_PAGINA = 5;
+
+// Páginas a mostrar en la numeración: hasta 7 seguidas; con más,
+// primera, última y las contiguas a la actual separadas por "…".
+const paginasVisibles = (total: number, actual: number): (number | "…")[] => {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, indice) => indice + 1);
+  }
+  const conjunto = new Set(
+    [1, total, actual - 1, actual, actual + 1].filter(
+      (numero) => numero >= 1 && numero <= total,
+    ),
+  );
+  const ordenadas = [...conjunto].sort((a, b) => a - b);
+  const resultado: (number | "…")[] = [];
+  let anterior = 0;
+  for (const numero of ordenadas) {
+    if (numero - anterior > 1) resultado.push("…");
+    resultado.push(numero);
+    anterior = numero;
+  }
+  return resultado;
+};
+
 const MisCompras = () => {
   const { isAuthenticated } = useAuth();
 
@@ -61,6 +85,7 @@ const MisCompras = () => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [abierta, setAbierta] = useState<string | null>(null);
+  const [pagina, setPagina] = useState(1);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -100,6 +125,7 @@ const MisCompras = () => {
       if (!activo) return;
 
       setOrdenes(Array.isArray(datos?.ordenes) ? datos.ordenes : []);
+      setPagina(1);
       setCargando(false);
     };
 
@@ -115,6 +141,20 @@ const MisCompras = () => {
     : cargando
       ? "Cargando tus compras..."
       : "";
+
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(ordenes.length / ORDENES_POR_PAGINA),
+  );
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const inicio = (paginaActual - 1) * ORDENES_POR_PAGINA;
+  const ordenesPagina = ordenes.slice(inicio, inicio + ORDENES_POR_PAGINA);
+
+  const cambiarPagina = (nueva: number) => {
+    setPagina(nueva);
+    setAbierta(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <main className="min-h-screen bg-hueso text-negro">
@@ -192,7 +232,7 @@ const MisCompras = () => {
             </div>
           )}
 
-          {ordenes.map((orden) => {
+          {ordenesPagina.map((orden) => {
             const estado = ESTADOS[orden.estado] ?? ESTADOS.pendiente;
             const cantidad = orden.items.reduce(
               (total, item) => total + item.cantidad,
@@ -314,6 +354,71 @@ const MisCompras = () => {
             );
           })}
         </div>
+
+        {totalPaginas > 1 && (
+          <div className="mt-6 flex flex-col items-center gap-3">
+            <nav
+              aria-label="Paginación de compras"
+              className="flex flex-wrap items-center justify-center gap-1 sm:gap-2"
+            >
+              <span aria-live="polite" className="sr-only">
+                Página {paginaActual} de {totalPaginas}
+              </span>
+
+              <button
+                type="button"
+                aria-label="Página anterior"
+                disabled={paginaActual <= 1}
+                onClick={() => cambiarPagina(paginaActual - 1)}
+                className="grid size-9 shrink-0 place-items-center rounded-full border border-black/15 bg-white text-negro transition hover:border-negro disabled:cursor-not-allowed disabled:opacity-40 sm:size-11"
+              >
+                <FiChevronLeft aria-hidden="true" />
+              </button>
+
+              {paginasVisibles(totalPaginas, paginaActual).map((item, indice) =>
+                item === "…" ? (
+                  <span
+                    key={`ellipsis-${indice}`}
+                    aria-hidden="true"
+                    className="select-none px-0.5 text-gris sm:px-1"
+                  >
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-label={`Página ${item}`}
+                    aria-current={item === paginaActual ? "page" : undefined}
+                    onClick={() => cambiarPagina(item)}
+                    className={`size-9 rounded-full border text-xs font-bold transition sm:size-11 sm:text-sm ${
+                      item === paginaActual
+                        ? "border-lima bg-lima text-negro"
+                        : "border-black/15 bg-white text-negro hover:border-negro"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ),
+              )}
+
+              <button
+                type="button"
+                aria-label="Página siguiente"
+                disabled={paginaActual >= totalPaginas}
+                onClick={() => cambiarPagina(paginaActual + 1)}
+                className="grid size-9 shrink-0 place-items-center rounded-full border border-black/15 bg-white text-negro transition hover:border-negro disabled:cursor-not-allowed disabled:opacity-40 sm:size-11"
+              >
+                <FiChevronRight aria-hidden="true" />
+              </button>
+            </nav>
+
+            <p className="text-xs text-gris">
+              Mostrando {inicio + 1}–{inicio + ordenesPagina.length} de{" "}
+              {ordenes.length} órdenes
+            </p>
+          </div>
+        )}
       </div>
     </main>
   );
