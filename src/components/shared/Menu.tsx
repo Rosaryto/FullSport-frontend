@@ -128,7 +128,7 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
             />
           </form>
           <NavLink to="/" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Inicio</NavLink>
-          <a href="/#destacados" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Destacado</a>
+          <NavLink to="/destacados" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Destacado</NavLink>
           <NavLink to="/contacto" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Contacto</NavLink>
           <NavLink to="/favoritos" onClick={() => { window.scrollTo(0, 0); setMenuAbierto(false); }} className="font-titulo text-3xl uppercase flex items-center gap-3">
             Favoritos
@@ -217,7 +217,7 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
         <div className="mx-auto max-w-7xl px-6 lg:px-16 flex items-center justify-between flex-wrap gap-y-1">
         <div className="flex gap-4 lg:gap-10">
           <NavLink to="/" className={estiloLink} end>Inicio</NavLink>
-          <a href="/#destacados" className="py-4 uppercase text-sm font-semibold tracking-wider text-gris hover:text-white">Destacado</a>
+          <NavLink to="/destacados" className={estiloLink}>Destacado</NavLink>
           <NavLink to="/contacto" className={estiloLink}>Contacto</NavLink>
           <NavLink to="/favoritos" onClick={() => window.scrollTo(0, 0)} className={estiloLink}>
             <span className="flex items-center gap-2">
