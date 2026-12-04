@@ -66,6 +66,7 @@ const Carrito = () => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [procesandoPago, setProcesandoPago] = useState(false);
+  const [pagoIniciado, setPagoIniciado] = useState(false);
 
   const cantidadProductos = totalUnidades(productos);
   const subtotal = productos.reduce(
@@ -76,6 +77,15 @@ const Carrito = () => {
     tipoEnvio === "retiro" || subtotal >= ENVIO_GRATIS_DESDE || subtotal === 0
       ? 0
       : COSTO_ENVIO;
+
+  const envioCompleto =
+    cantidadProductos > 0 &&
+    Object.keys(validarDatosEnvio(datosEnvio, tipoEnvio)).length === 0;
+  const pasosCompletados = [
+    cantidadProductos > 0,
+    envioCompleto,
+    pagoIniciado,
+  ];
 
   useEffect(() => {
     const cargar = async () => {
@@ -195,6 +205,8 @@ const Carrito = () => {
   const pagar = async (): Promise<void> => {
     if (productos.length === 0 || procesandoPago) return;
 
+    setPagoIniciado(false);
+
     if (!isAuthenticated) {
       await Swal.fire({
         text: "Iniciá sesión para pagar tu compra.",
@@ -218,12 +230,14 @@ const Carrito = () => {
       return;
     }
 
+    setPagoIniciado(true);
     setProcesandoPago(true);
 
     try {
       const respuesta = await crearOrdenPago({ tipoEnvio, datosEnvio });
 
       if (!respuesta) {
+        setPagoIniciado(false);
         await Swal.fire({
           text: "No se pudo conectar con el servidor.",
           icon: "error",
@@ -234,6 +248,7 @@ const Carrito = () => {
       const datos = await respuesta.json().catch(() => null);
 
       if (!respuesta.ok) {
+        setPagoIniciado(false);
         await Swal.fire({
           text: datos?.mensaje ?? "No se pudo iniciar el pago.",
           icon: "error",
@@ -244,6 +259,7 @@ const Carrito = () => {
       const checkoutUrl = datos?.checkout_url;
 
       if (typeof checkoutUrl !== "string" || checkoutUrl === "") {
+        setPagoIniciado(false);
         await Swal.fire({
           text: "Mercado Pago no devolvió la URL de pago.",
           icon: "error",
@@ -252,6 +268,12 @@ const Carrito = () => {
       }
 
       window.location.assign(checkoutUrl);
+    } catch {
+      setPagoIniciado(false);
+      await Swal.fire({
+        text: "No se pudo iniciar el pago.",
+        icon: "error",
+      });
     } finally {
       setProcesandoPago(false);
     }
@@ -259,7 +281,10 @@ const Carrito = () => {
 
   return (
     <div className="bg-hueso font-sans text-negro antialiased">
-      <Portada cantidadProductos={cantidadProductos} />
+      <Portada
+        cantidadProductos={cantidadProductos}
+        pasosCompletados={pasosCompletados}
+      />
 
       <main className="pb-12.5 pt-5 md:pb-17.5 md:pt-7.5">
         <div className="mx-auto w-full max-w-[1000px] px-4 grid gap-6 lg:grid-cols-[2fr_1fr]">
