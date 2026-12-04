@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   FiArrowLeft,
@@ -37,6 +37,9 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  // Reenvío de código: cuenta regresiva de 60 s entre envíos.
+  const [segundosRestantes, setSegundosRestantes] = useState(0);
+  const [reenviando, setReenviando] = useState(false);
 
   const {
     register,
@@ -46,6 +49,17 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
   } = useForm<ForgotPasswordFormInputs>();
 
   const passwordValue = watch("nuevaPassword");
+
+  // TEMPORIZADOR DE REENVÍO
+  // Corre solo en el paso "code"; al cambiar de paso o desmontar el
+  // componente se limpia el interval (evita fugas y ticks fantasma).
+  useEffect(() => {
+    if (step !== "code" || segundosRestantes <= 0) return;
+    const intervalo = setInterval(() => {
+      setSegundosRestantes((valor) => Math.max(0, valor - 1));
+    }, 1000);
+    return () => clearInterval(intervalo);
+  }, [step, segundosRestantes]);
 
   // CONFIGURACIÓN  NOTIFICACIONES
   const mostrarAlerta = async (
@@ -75,6 +89,7 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
       });
       setEmail(emailNormalizado);
       setStep("code");
+      setSegundosRestantes(60);
       await mostrarAlerta(
         "Revisá tu correo",
         "Si tu cuenta está habilitada, recibirás un código de recuperación de seis dígitos.",
@@ -91,6 +106,34 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
       setIsSubmitting(false);
     }
   };
+
+  // REENVIAR CÓDIGO DE RECUPERACIÓN
+  // Reutiliza requestPasswordRecovery (misma solicitud inicial): genera un
+  // código nuevo con vigencia de 5 min y lo envía por correo. No se usa
+  // /reenviar-codigo, que es exclusivo del registro.
+  const reenviarCodigo = async () => {
+    if (reenviando || segundosRestantes > 0 || !email) return;
+    setReenviando(true);
+    try {
+      await requestPasswordRecovery({ email });
+      setSegundosRestantes(60);
+      await mostrarAlerta(
+        "Nuevo código solicitado",
+        "Si tu cuenta está habilitada, recibirás un nuevo código de recuperación.",
+        "success",
+      );
+    } catch (error) {
+      const mensaje =
+        error instanceof Error
+          ? error.message
+          : "No se pudo reenviar el código";
+
+      await mostrarAlerta("Error", mensaje, "error");
+    } finally {
+      setReenviando(false);
+    }
+  };
+
   //VERIFICAR CÓDIGO
   const verificarCodigo = async (data: ForgotPasswordFormInputs) => {
     setIsSubmitting(true);
@@ -399,6 +442,19 @@ const ForgotPasswordPage = ({ onBackToLogin }: ForgotPasswordPageProps) => {
                   className={buttonClass}
                 >
                   {isSubmitting ? "Verificando..." : "Verificar código"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={reenviarCodigo}
+                  disabled={reenviando || segundosRestantes > 0}
+                  className="w-full text-center text-sm font-semibold text-lima transition hover:text-blanco disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {reenviando
+                    ? "Enviando..."
+                    : segundosRestantes > 0
+                      ? `Reenviar código (${segundosRestantes}s)`
+                      : "Reenviar código"}
                 </button>
               </form>
             )}
