@@ -8,6 +8,7 @@ const urlProductos = urlBase + '/productos';
 const urlCategorias = urlBase + '/categorias';
 const urlCarrito = urlBase + '/carrito';
 const urlOrdenes = urlBase + '/ordenes';
+const urlBusquedas = urlBase + '/busquedas';
 
 export const listarProductos = async (
   pagina = 1,
@@ -51,6 +52,15 @@ export const obtenerProducto = async (id: string) => {
 export const listarCategorias = async () => {
   try {
     const respuesta = await fetch(urlCategorias);
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+export const listarBusquedasPopulares = async (limite = 4) => {
+  try {
+    const respuesta = await fetch(`${urlBusquedas}/populares?limite=${limite}`);
     return respuesta;
   } catch (error) {
     console.error(error);

@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { FiChevronLeft, FiChevronRight, FiSearch } from "react-icons/fi";
-import { listarCategorias, listarProductos } from "../../helpers/queries";
+import {
+  listarBusquedasPopulares,
+  listarCategorias,
+  listarProductos,
+} from "../../helpers/queries";
 import TarjetaProducto from "../products/TarjetaProducto";
 import type { Producto } from "../../interfaces/Producto";
 import type { Categoria } from "../../interfaces/Categoria";
@@ -99,12 +103,12 @@ const Busqueda = () => {
   // Estados del selector de ordenamiento.
   const [ordenamiento, setOrdenamiento] = useState("relevancia");
 
-  const busquedasPopulares = [
-    "Mancuernas",
-    "Calzas",
-    "Remeras",
-    "Bandas elásticas",
-  ];
+  const [popularesBackend, setPopularesBackend] = useState<string[]>([]);
+
+  const busquedasPopulares =
+    popularesBackend.length >= 4
+      ? popularesBackend.slice(0, 4)
+      : ["Mancuernas", "Calzas", "Remeras", "Bandas elásticas"];
 
   // Ajuste durante el render (mismo patrón que App.tsx): una búsqueda
   // nueva (término, categoría u orden) siempre vuelve a la página 1.
@@ -208,6 +212,27 @@ const Busqueda = () => {
     window.scrollTo(0, 0);
   }, [termino, categoria]);
 
+  useEffect(() => {
+    let activo = true;
+
+    listarBusquedasPopulares(4).then(async (respuesta) => {
+      if (!respuesta?.ok) return;
+      const datos = (await respuesta.json().catch(() => null)) as {
+        terminos?: { texto?: string }[];
+      } | null;
+      if (!activo || !Array.isArray(datos?.terminos)) return;
+      const terminos = datos.terminos
+        .map((item) => (typeof item.texto === "string" ? item.texto.trim() : ""))
+        .filter((texto) => texto.length > 0)
+        .slice(0, 4);
+      if (terminos.length >= 4) setPopularesBackend(terminos);
+    });
+
+    return () => {
+      activo = false;
+    };
+  }, []);
+
   // Búsquedas populares.
   const buscarPopular = (busqueda: string) => {
     navigate(`/busqueda?termino=${encodeURIComponent(busqueda)}`);
@@ -298,7 +323,7 @@ const Busqueda = () => {
                 onClick={() => buscarPopular(busqueda)}
                 className="rounded-full border border-white/20 bg-negro px-4 py-2 text-[10px] font-bold text-white transition-all duration-300 ease-out hover:-translate-y-1 hover:border-lima hover:bg-lima hover:text-negro hover:shadow-[0_5px_20px_rgba(212,255,58,0.25)]"
               >
-                {busqueda}
+                {busqueda.charAt(0).toUpperCase() + busqueda.slice(1).toLowerCase()}
               </button>
             ))}
           </div>
