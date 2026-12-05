@@ -191,7 +191,7 @@ const GrillaProductos = () => {
                       </Link>
                     </h3>
                     <p className="text-xs text-negro/65">{producto.categoria}</p>
-                    <p className="mt-auto font-extrabold">{precioARS.format(producto.precio)}</p>
+                    <p className="mt-auto font-titulo text-xl text-negro">{precioARS.format(producto.precio)}</p>
                     <button
                       type="button"
                       aria-label={`${textoCompra}: ${producto.nombre}`}
