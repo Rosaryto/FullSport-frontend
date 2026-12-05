@@ -93,7 +93,7 @@ const TarjetaProducto = ({ producto }: TarjetaProductoProps) => {
   };
 
   return (
-    <li className="relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-black/10 bg-white transition duration-200 ease-out hover:translate-y-[3px] hover:scale-[0.99] hover:border-[#A1A1A6] hover:shadow-[inset_0_2px_8px_rgba(161,161,166,0.5)]">
+    <li className="relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-black/10 bg-white transition duration-200 ease-out hover:translate-y-0.75 hover:scale-[0.99] hover:border-gris hover:shadow-[inset_0_2px_8px_rgba(161,161,166,0.5)]">
       <div className="grid aspect-square place-items-center overflow-hidden bg-hueso text-gris">
         {producto.imagen ? (
           <img src={producto.imagen} alt={producto.nombre} loading="lazy" className="size-full object-cover" />
@@ -119,7 +119,7 @@ const TarjetaProducto = ({ producto }: TarjetaProductoProps) => {
         {esFavorito ? <FiCheck aria-hidden="true" /> : <FiHeart aria-hidden="true" />}
       </button>
       <div className="flex flex-1 flex-col gap-2 p-3">
-        <h3 className="break-words text-base leading-tight font-extrabold text-negro">
+        <h3 className="wrap-break-word text-base leading-tight font-extrabold text-negro">
           <Link to={`/producto/${encodeURIComponent(producto._id)}`} className="after:absolute after:inset-0 focus-visible:underline">
             {producto.nombre}
           </Link>
