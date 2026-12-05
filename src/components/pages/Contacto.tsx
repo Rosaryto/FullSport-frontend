@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { FiMail, FiMapPin, FiMinus, FiPhone, FiPlus } from 'react-icons/fi';
@@ -22,11 +23,29 @@ const preguntas = [
 ];
 
 const Contacto = () => {
-  const { register, handleSubmit, formState: { errors } } = useForm<CamposContacto>();
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<CamposContacto>();
+  const [estadoEnvio, setEstadoEnvio] = useState<'enviado' | 'error' | null>(null);
+  const [preguntaAbierta, setPreguntaAbierta] = useState<number | null>(0);
 
-  const abrirCorreo = ({ nombre, email, asunto, mensaje }: CamposContacto) => {
-    const cuerpo = `Nombre: ${nombre.trim()}\r\nEmail: ${email.trim()}\r\n\r\n${mensaje.trim()}`;
-    window.location.assign(`${canalesContacto[0].enlace}?subject=${encodeURIComponent(asunto.trim())}&body=${encodeURIComponent(cuerpo)}`);
+  const enviarMensaje = async ({ nombre, email, asunto, mensaje }: CamposContacto) => {
+    setEstadoEnvio(null);
+    try {
+      const respuesta = await fetch('/contacto-formulario.html', {
+        method: 'POST',
+        body: new URLSearchParams({
+          'form-name': 'contacto',
+          nombre: nombre.trim(),
+          email: email.trim(),
+          asunto: asunto.trim(),
+          mensaje: mensaje.trim(),
+        }),
+      });
+      if (!respuesta.ok) throw new Error('No se pudo enviar el mensaje.');
+      reset();
+      setEstadoEnvio('enviado');
+    } catch {
+      setEstadoEnvio('error');
+    }
   };
 
   return (
@@ -47,7 +66,7 @@ const Contacto = () => {
       <div className="mx-auto grid max-w-360 items-start gap-10 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:px-16 lg:pb-24 lg:pt-14">
         <section aria-labelledby="escribinos" className="min-w-0 rounded-[1.75rem] bg-blanco p-5 sm:p-8">
           <h2 id="escribinos" className="mb-3 font-titulo text-4xl uppercase lg:text-[2.75rem]">Escribinos</h2>
-          <form noValidate onSubmit={handleSubmit(abrirCorreo)} className="grid gap-x-3.5 gap-y-4 sm:grid-cols-2">
+          <form noValidate aria-busy={isSubmitting} onSubmit={handleSubmit(enviarMensaje, () => setEstadoEnvio(null))} className="grid gap-x-3.5 gap-y-4 sm:grid-cols-2">
             {campos.map(({ nombre, etiqueta, ejemplo, maximo }) => {
               const error = errors[nombre];
               const id = `contacto-${nombre}`;
@@ -56,6 +75,7 @@ const Contacto = () => {
                 placeholder: ejemplo,
                 maxLength: maximo,
                 required: true,
+                readOnly: isSubmitting,
                 'aria-invalid': Boolean(error),
                 'aria-describedby': error ? `${id}-error` : undefined,
                 className: 'mt-1 block w-full rounded-xl border border-stone-300 px-3.5 py-3 text-negro placeholder:text-zinc-500 focus-visible:outline-2 focus-visible:outline-negro',
@@ -85,9 +105,11 @@ const Contacto = () => {
                 </div>
               );
             })}
-            <button type="submit" className="min-h-12 justify-self-start rounded-full bg-negro px-7 py-2 text-sm font-extrabold uppercase text-lima hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-negro sm:col-span-2">
-              Enviar mensaje
+            <button type="submit" disabled={isSubmitting} className="min-h-12 justify-self-start rounded-full bg-negro px-7 py-2 text-sm font-extrabold uppercase text-lima hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-negro disabled:opacity-60 sm:col-span-2">
+              {isSubmitting ? 'Enviando…' : 'Enviar mensaje'}
             </button>
+            {estadoEnvio === 'enviado' && <p role="status" className="text-sm font-semibold text-green-800 sm:col-span-2">Recibimos tu mensaje.</p>}
+            {estadoEnvio === 'error' && <p role="alert" className="text-sm text-red-800 sm:col-span-2">No pudimos enviar tu mensaje. Volvé a intentar o escribinos al correo que aparece abajo.</p>}
           </form>
           <ul className="mt-6 flex flex-wrap gap-x-4 gap-y-2 border-t border-stone-200 pt-4 text-sm text-zinc-600">
             {canalesContacto.map(({ id, titulo, valor, enlace }) => {
@@ -110,16 +132,17 @@ const Contacto = () => {
           </h2>
           <div className="border-t border-stone-300">
             {preguntas.map(([pregunta, respuesta], indice) => (
-              <details key={pregunta} name="preguntas-contacto" open={indice === 0} className="group border-b border-stone-300">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-extrabold sm:text-lg [&::-webkit-details-marker]:hidden">
-                  {pregunta}
-                  <span className="grid size-[2.125rem] shrink-0 place-items-center rounded-full bg-negro text-lima" aria-hidden="true">
-                    <FiPlus className="group-open:hidden" />
-                    <FiMinus className="hidden group-open:block" />
-                  </span>
-                </summary>
-                <p className="pb-5 leading-relaxed text-zinc-700">{respuesta}</p>
-              </details>
+              <div key={pregunta} className="border-b border-stone-300">
+                <h3>
+                  <button type="button" aria-expanded={preguntaAbierta === indice} aria-controls={`respuesta-contacto-${indice}`} onClick={() => setPreguntaAbierta((actual) => actual === indice ? null : indice)} className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left font-extrabold focus-visible:outline-2 focus-visible:outline-negro sm:text-lg">
+                    {pregunta}
+                    <span className="grid size-[2.125rem] shrink-0 place-items-center rounded-full bg-negro text-lima" aria-hidden="true">
+                      {preguntaAbierta === indice ? <FiMinus /> : <FiPlus />}
+                    </span>
+                  </button>
+                </h3>
+                <p id={`respuesta-contacto-${indice}`} hidden={preguntaAbierta !== indice} className="pb-5 leading-relaxed text-zinc-700">{respuesta}</p>
+              </div>
             ))}
           </div>
         </section>
