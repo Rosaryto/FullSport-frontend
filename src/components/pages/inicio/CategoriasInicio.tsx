@@ -99,8 +99,8 @@ const CategoriasInicio = () => {
           </ul>
         </div>
 
-        {/* Publicidad de envío gratis */}
-        <div className="relative flex min-h-72 flex-col justify-end overflow-hidden rounded-[2rem] bg-lima p-7 lg:min-h-[28rem]">
+        {/* Publicidad de envío gratis (en celular no se muestra) */}
+        <div className="relative hidden min-h-72 flex-col md:flex justify-end overflow-hidden rounded-[2rem] bg-lima p-7 lg:min-h-[28rem]">
           <span
             className="absolute -right-10 -top-10 size-36 rounded-full border-[1.75rem] border-negro md:-right-12 md:-top-12 md:size-72 md:border-[2.5rem]"
             aria-hidden="true"

@@ -12,7 +12,6 @@ import type { CarritoBackend } from '../../datosProductosCarrito/TiposProductoCa
 import { useAuth } from '../../context/AuthContext';
 import { useFavoritos } from '../../context/FavoritosContext';
 import { useAppContext } from '../../context/AppContext';
-import { productosDestacados } from '../../datosProductosPrueba/productosDestacados';
 import { ENVIO_GRATIS_DESDE, STOCK_BAJO } from '../../datosProductosCarrito/ProductoCarrito';
 
 // P07 · Detalle de producto · Ricardo
@@ -60,20 +59,34 @@ const DetalleProducto = () => {
   const [cargando, setCargando] = useState(true);
   const [cantidad, setCantidad] = useState(1);
 
-  const cargarRelacionados = async (actual: ProductoDetalle) => {
-    let lista: Producto[] = [];
+  // Pide productos al backend (si falla devuelve una lista vacía)
+  const pedirProductos = async (categoria: string) => {
     try {
-      const respuesta = await listarProductos(1, 5, '', idCategoria(actual));
+      const respuesta = await listarProductos(1, 8, '', categoria);
       if (respuesta && respuesta.status === 200) {
         const datos = await respuesta.json();
-        lista = datos.productos;
+        return datos.productos as Producto[];
       }
     } catch (error) {
       console.error(error);
     }
-    // Si el backend no devolvió nada, usamos los productos de prueba
-    if (lista.length === 0) lista = productosDestacados;
-    setRelacionados(lista.filter((item) => item._id !== actual._id).slice(0, 4));
+    return [];
+  };
+
+  const cargarRelacionados = async (actual: ProductoDetalle) => {
+    // Primero los de la misma categoría
+    let lista = (await pedirProductos(idCategoria(actual))).filter(
+      (item) => item._id !== actual._id
+    );
+    // Si no llegan a 4, se completa con otros productos de la tienda
+    if (lista.length < 4) {
+      const otros = await pedirProductos('');
+      const extra = otros.filter(
+        (item) => item._id !== actual._id && !lista.some((elegido) => elegido._id === item._id)
+      );
+      lista = [...lista, ...extra];
+    }
+    setRelacionados(lista.slice(0, 4));
   };
 
   const cargarProducto = async () => {
@@ -88,10 +101,6 @@ const DetalleProducto = () => {
       }
     } catch (error) {
       console.error(error);
-    }
-    // Mientras el backend no tenga productos cargados, usamos los de prueba
-    if (!encontrado) {
-      encontrado = productosDestacados.find((item) => item._id === id) ?? null;
     }
 
     setProducto(encontrado);
@@ -196,7 +205,7 @@ const DetalleProducto = () => {
         {/* Migas de pan */}
         <nav className="text-sm text-gris">
           <Link to="/" className="hover:text-negro">
-            Home
+            Inicio
           </Link>
           <span className="mx-2">/</span>
           <span>{nombreCategoria(producto)}</span>

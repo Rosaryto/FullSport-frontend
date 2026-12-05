@@ -9,7 +9,7 @@ const BannerPublicidad = () => {
         <div className="relative overflow-hidden rounded-[2rem] bg-negro px-6 py-10 text-white md:px-12 md:py-14">
           {/* El "%" gigante de fondo */}
           <span
-            className="pointer-events-none absolute -bottom-10 right-4 font-titulo text-[12rem] leading-none text-lima/30 md:right-72 md:text-[15rem] md:text-lima"
+            className="pointer-events-none absolute -bottom-10 right-4 font-titulo text-[9rem] leading-none text-lima/30 md:text-[12rem] lg:right-72 lg:text-[15rem] lg:text-lima"
             aria-hidden="true"
           >
             %
