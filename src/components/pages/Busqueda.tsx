@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { FiChevronLeft, FiChevronRight, FiSearch } from "react-icons/fi";
-import { listarProductos } from "../../helpers/queries";
+import {
+  listarBusquedasPopulares,
+  listarCategorias,
+  listarProductos,
+} from "../../helpers/queries";
 import TarjetaProducto from "../products/TarjetaProducto";
 import type { Producto } from "../../interfaces/Producto";
+import type { Categoria } from "../../interfaces/Categoria";
 
 type EstadoBusqueda =
   | "preparando"
@@ -79,6 +84,13 @@ const Busqueda = () => {
   const termino = searchParams.get("termino") || "";
   const categoria = searchParams.get("categoria") || "";
 
+  const [categoriaResuelta, setCategoriaResuelta] = useState<{
+    id: string;
+    nombre: string;
+  } | null>(null);
+  const nombreCategoria =
+    categoriaResuelta?.id === categoria ? categoriaResuelta.nombre : "";
+
   const [pagina, setPagina] = useState(1);
   const [intento, setIntento] = useState(0);
   // Resultado de la última petición completa (null = error). La clave
@@ -91,12 +103,12 @@ const Busqueda = () => {
   // Estados del selector de ordenamiento.
   const [ordenamiento, setOrdenamiento] = useState("relevancia");
 
-  const busquedasPopulares = [
-    "Mancuernas",
-    "Calzas",
-    "Remeras",
-    "Bandas elásticas",
-  ];
+  const [popularesBackend, setPopularesBackend] = useState<string[]>([]);
+
+  const busquedasPopulares =
+    popularesBackend.length >= 4
+      ? popularesBackend.slice(0, 4)
+      : ["Mancuernas", "Calzas", "Remeras", "Bandas elásticas"];
 
   // Ajuste durante el render (mismo patrón que App.tsx): una búsqueda
   // nueva (término, categoría u orden) siempre vuelve a la página 1.
@@ -175,6 +187,52 @@ const Busqueda = () => {
     return () => solicitud.abort();
   }, [clave, pagina, termino, categoria, ordenamiento, intento]);
 
+  useEffect(() => {
+    if (!categoria) return;
+    let activo = true;
+
+    listarCategorias().then(async (respuesta) => {
+      if (!respuesta?.ok) return;
+      const datos = await respuesta.json().catch(() => null);
+      if (!activo || !Array.isArray(datos)) return;
+      const encontrada = (datos as Categoria[]).find(
+        (elemento) => elemento._id === categoria,
+      );
+      if (encontrada) {
+        setCategoriaResuelta({ id: categoria, nombre: encontrada.nombre });
+      }
+    });
+
+    return () => {
+      activo = false;
+    };
+  }, [categoria]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [termino, categoria]);
+
+  useEffect(() => {
+    let activo = true;
+
+    listarBusquedasPopulares(4).then(async (respuesta) => {
+      if (!respuesta?.ok) return;
+      const datos = (await respuesta.json().catch(() => null)) as {
+        terminos?: { texto?: string }[];
+      } | null;
+      if (!activo || !Array.isArray(datos?.terminos)) return;
+      const terminos = datos.terminos
+        .map((item) => (typeof item.texto === "string" ? item.texto.trim() : ""))
+        .filter((texto) => texto.length > 0)
+        .slice(0, 4);
+      if (terminos.length >= 4) setPopularesBackend(terminos);
+    });
+
+    return () => {
+      activo = false;
+    };
+  }, []);
+
   // Búsquedas populares.
   const buscarPopular = (busqueda: string) => {
     navigate(`/busqueda?termino=${encodeURIComponent(busqueda)}`);
@@ -205,7 +263,7 @@ const Busqueda = () => {
       {/* HERO DE BÚSQUEDA */}
       <section className="relative overflow-hidden bg-negro px-5 pb-12 pt-10 text-white sm:px-8 lg:px-12 lg:pb-16 lg:pt-14">
         {/* Elementos gráficos decorativos */}
-        <div className="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full border-[35px] border-lima/4" />
+        <div className="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full border-35 border-lima/4" />
 
         <div className="pointer-events-none absolute -right-8 top-24 h-40 w-40 rounded-full border border-lima/10" />
 
@@ -224,7 +282,7 @@ const Busqueda = () => {
             <h1 className="font-titulo text-5xl uppercase leading-[0.95] tracking-tight sm:text-6xl lg:text-6xl">
               RESULTADOS PARA{" "}
               <span className="relative inline-block text-lima">
-                "{termino || "..."}"
+                "{termino || nombreCategoria || "..."}"
               </span>
             </h1>
           </div>
@@ -265,20 +323,20 @@ const Busqueda = () => {
                 onClick={() => buscarPopular(busqueda)}
                 className="rounded-full border border-white/20 bg-negro px-4 py-2 text-[10px] font-bold text-white transition-all duration-300 ease-out hover:-translate-y-1 hover:border-lima hover:bg-lima hover:text-negro hover:shadow-[0_5px_20px_rgba(212,255,58,0.25)]"
               >
-                {busqueda}
+                {busqueda.charAt(0).toUpperCase() + busqueda.slice(1).toLowerCase()}
               </button>
             ))}
           </div>
         </div>
 
         {/* LÍNEA INFERIOR DECORATIVA */}
-        <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-lima via-lima to-coral" />
+        <div className="absolute bottom-0 left-0 h-1 w-full bg-linear-to-r from-lima via-lima to-coral" />
       </section>
 
       {/* ZONA DE RESULTADOS */}
       <section
         id="resultados"
-        className="mx-auto min-h-[650px] max-w-7xl scroll-mt-24 px-5 py-10 sm:px-8 lg:px-12 lg:py-14"
+        className="mx-auto min-h-162.5 max-w-7xl scroll-mt-24 px-5 py-10 sm:px-8 lg:px-12 lg:py-14"
       >
         {/* ENCABEZADO: OCULTO CUANDO NO HAY RESULTADOS */}
         {estadoBusqueda !== "sin-resultados" && (
@@ -312,7 +370,7 @@ const Busqueda = () => {
                   id="ordenamiento"
                   value={ordenamiento}
                   onChange={(evento) => setOrdenamiento(evento.target.value)}
-                  className="w-full min-w-[175px] appearance-none rounded-full border border-black/10 bg-white px-4 py-2.5 pr-9 text-xs font-bold text-negro focus:border-lima focus:outline-none sm:w-auto"
+                  className="w-full min-w-43.75 appearance-none rounded-full border border-black/10 bg-white px-4 py-2.5 pr-9 text-xs font-bold text-negro focus:border-lima focus:outline-none sm:w-auto"
                 >
                   {opcionesOrden.map((opcion) => (
                     <option key={opcion.valor} value={opcion.valor}>
@@ -338,7 +396,7 @@ const Busqueda = () => {
 
           {/* ESTADO: PREPARANDO */}
           {estadoBusqueda === "preparando" && (
-            <div className="relative flex min-h-[350px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-black/5 bg-white px-6 py-12 text-center shadow-sm sm:min-h-[420px]">
+            <div className="relative flex min-h-87.5 flex-col items-center justify-center overflow-hidden rounded-2xl border border-black/5 bg-white px-6 py-12 text-center shadow-sm sm:min-h-105">
               <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-lima/10" />
 
               <div className="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-coral/5" />
@@ -372,7 +430,7 @@ const Busqueda = () => {
 
           {/* ESTADO: CARGANDO */}
           {estadoBusqueda === "cargando" && (
-            <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl bg-white p-8 text-center">
+            <div className="flex min-h-87.5 flex-col items-center justify-center rounded-2xl bg-white p-8 text-center">
               <div className="mb-5 h-12 w-12 animate-spin rounded-full border-4 border-lima border-t-negro" />
 
               <h3 className="font-titulo text-2xl uppercase">
@@ -386,7 +444,7 @@ const Busqueda = () => {
           )}
 {/* ESTADO: SIN RESULTADOS */}
 {estadoBusqueda === "sin-resultados" && (
-  <div className="mt-8 flex min-h-[190px] flex-col justify-between gap-6 rounded-3xl border border-dashed border-negro/20 bg-transparent px-6 py-8 sm:px-10 lg:flex-row lg:items-center lg:px-12">
+  <div className="mt-8 flex min-h-47.5 flex-col justify-between gap-6 rounded-3xl border border-dashed border-negro/20 bg-transparent px-6 py-8 sm:px-10 lg:flex-row lg:items-center lg:px-12">
 
     {/* INFORMACIÓN DEL RESULTADO */}
     <div className="min-w-0 flex-1">
@@ -402,7 +460,7 @@ const Busqueda = () => {
 
       {/* TÍTULO */}
       <h3 className="font-titulo text-3xl uppercase leading-tight sm:text-4xl lg:text-5xl">
-        NO ENCONTRAMOS "{termino}"
+        NO ENCONTRAMOS "{termino || nombreCategoria || "..."}"
       </h3>
 
       {/* DESCRIPCIÓN */}
@@ -429,7 +487,7 @@ const Busqueda = () => {
          
           {/* ESTADO: ERROR */}
           {estadoBusqueda === "error" && (
-            <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl bg-white p-8 text-center">
+            <div className="flex min-h-87.5 flex-col items-center justify-center rounded-2xl bg-white p-8 text-center">
               <span className="mb-5 text-5xl">⚠️</span>
 
               <h3 className="font-titulo text-3xl uppercase">ALGO SALIÓ MAL</h3>
@@ -528,7 +586,7 @@ const Busqueda = () => {
 
         {/* BANNER INFERIOR */}
         <div className="relative mt-12 overflow-hidden rounded-2xl bg-negro px-6 py-8 text-white sm:px-10 sm:py-10">
-          <div className="absolute -right-8 -top-16 h-48 w-48 rounded-full border-[25px] border-lima/10" />
+          <div className="absolute -right-8 -top-16 h-48 w-48 rounded-full border-25 border-lima/10" />
 
           <div className="relative z-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <div>
