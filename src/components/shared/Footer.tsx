@@ -1,11 +1,11 @@
 // P05 · Footer compartido · José
 
 import Logo from '../../assets/logo-fullsport-animado.svg';
-import logoDataFiscal from '../../assets/data-fiscal.jpg';
+import imagenDataFiscal from '../../assets/data-fiscal.jpg';
 import { FaInstagram, FaFacebookF, FaWhatsapp } from 'react-icons/fa';
 import { Link } from 'react-router';
 import type { MouseEvent, ReactNode } from 'react';
-import { canalesContacto } from '../../helpers/contactoTienda';
+import { canalesContacto, whatsappContacto } from '../../helpers/contactoTienda';
 
 interface EnlacePie {
   texto: string;
@@ -22,8 +22,8 @@ const qrFiscalComercio = import.meta.env.VITE_FULLSPORT_DATA_FISCAL_QR?.trim();
 const redes = [
   { texto: 'Instagram', Icono: FaInstagram, externo: import.meta.env.VITE_FULLSPORT_INSTAGRAM?.trim() },
   { texto: 'Facebook', Icono: FaFacebookF, externo: import.meta.env.VITE_FULLSPORT_FACEBOOK?.trim() },
-  { texto: 'WhatsApp', Icono: FaWhatsapp, externo: import.meta.env.VITE_FULLSPORT_WHATSAPP?.trim() },
-];
+  { texto: 'WhatsApp', Icono: FaWhatsapp, externo: whatsappContacto },
+].filter(({ externo }) => Boolean(externo));
 
 const COLUMNAS: PieColumna[] = [
   { titulo: 'Tienda', enlaces: [
@@ -68,9 +68,9 @@ const LinkFooter = ({ ruta, externo, texto, className, children }: EnlacePie & {
 const Footer = () => {
 
   return (
-     <footer className="overflow-hidden bg-negro pt-10 text-blanco md:pt-14">
-      <div className={`mx-auto w-full max-w [1000pz] px-4 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4 lg:grid-cols-6`}>
-        <div className="col-span-2 md:col-span-4 lg:col-span-2">
+    <footer className="overflow-hidden bg-negro pt-10 text-blanco md:pt-14">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 sm:px-8 md:grid-cols-[2fr_1fr_1fr_2fr]">
+        <div className="col-span-2 text-center md:col-span-1 md:text-left">
           <LinkFooter ruta="/" texto="FullSport, inicio" className="inline-block">
             <img src={Logo} alt="" className="h-16" />
           </LinkFooter>
@@ -79,23 +79,10 @@ const Footer = () => {
             <br />
             equipamiento, ropa y accesorios.
           </p>
-          <div className="hidden md:flex items-center gap-5 text-white mt-5.5">
-            {redes.map(({ texto, Icono, externo }) => (
-              <LinkFooter
-                key={texto}
-                ruta="/contacto"
-                externo={externo}
-                texto={externo ? texto : `Contacto · ${texto}`}
-                className="opacity-75 hover:opacity-100"
-              >
-                <Icono size={20} />
-              </LinkFooter>
-            ))}
-          </div>
         </div>
 
         {COLUMNAS.map((columna) => (
-          <div key={columna.titulo}>
+          <div key={columna.titulo} className={columna.titulo === 'Contacto' ? 'col-span-2 min-w-0 text-center md:col-span-1 md:text-left' : 'min-w-0'}>
             <h3 className="mb-4 text-[0.6rem] font-extrabold uppercase tracking-[0.16em] text-hueso">{columna.titulo}</h3>
             <ul>
               {columna.enlaces.map((enlace) => (
@@ -104,27 +91,34 @@ const Footer = () => {
                 </li>
               ))}
             </ul>
+            {columna.titulo === 'Contacto' && (
+              <>
+                {redes.length > 0 && (
+                  <ul aria-label="Redes sociales" className="mt-3 flex flex-wrap justify-center gap-2 md:justify-start">
+                    {redes.map(({ texto, Icono, externo }) => (
+                      <li key={texto}>
+                        <a href={externo} aria-label={texto} className="grid size-11 place-items-center rounded-md text-hueso hover:text-lima focus-visible:outline-2 focus-visible:outline-lima">
+                          <Icono size={20} aria-hidden="true" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <img src={qrFiscalComercio || imagenDataFiscal} alt={qrFiscalComercio ? 'Código QR de Data Fiscal de FullSport' : 'Imagen provisoria de Data Fiscal'} className="mx-auto mt-4 h-auto w-36 max-w-full md:mx-0" />
+              </>
+            )}
           </div>
         ))}
-
-        <div className="flex flex-col items-start lg:items-end">
-          <img
-            src={qrFiscalComercio || logoDataFiscal}
-            alt={qrFiscalComercio ? 'Código QR de Data Fiscal de FullSport' : 'Logo de Data Fiscal'}
-            width={qrFiscalComercio ? 100 : 239}
-            height={qrFiscalComercio ? 100 : 327}
-            className="h-auto w-[100px] max-w-full"
-          />
-        </div>
       </div>
 
       <div
         aria-hidden="true"
-    className="my-8 select-none whitespace-nowrap text-center font-titulo text-[clamp(2.8rem,14vw,6.5rem)] leading-none text-[#17171a] md:mb-10 md:mt-12"      >
+        className="my-8 select-none whitespace-nowrap text-center font-titulo text-[clamp(2.8rem,14vw,6.5rem)] leading-none text-[#17171a] md:mb-10 md:mt-12"
+      >
         FULLSPORT
       </div>
 
-      <div className={`mx-auto w-full max-w [1000pz] px-4`}>
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-8">
         <div className="flex flex-col items-center gap-2 border-t border-borde-oscuro pb-5.5 pt-4.5 text-center text-[0.6rem] text-[#b9b9bd] md:flex-row md:justify-between md:text-left">
           <span>© 2026 FullSport · Todos los derechos reservados</span>
           <span>Hecho en Argentina</span>
