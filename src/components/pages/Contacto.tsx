@@ -53,7 +53,7 @@ const Contacto = () => {
       <header className="bg-negro text-blanco">
         <div className="mx-auto max-w-360 px-5 pb-10 pt-8 sm:px-8 lg:px-16 lg:pb-12">
           <nav aria-label="Ubicación" className="flex items-center gap-2 text-sm">
-            <Link to="/" className="text-zinc-400 hover:text-blanco">Home</Link>
+            <Link to="/" className="text-zinc-400 hover:text-blanco">Inicio</Link>
             <span aria-hidden="true" className="text-zinc-400">/</span>
             <span aria-current="page" className="text-lima">Contacto</span>
           </nav>
