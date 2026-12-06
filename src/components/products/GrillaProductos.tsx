@@ -212,11 +212,11 @@ const GrillaProductos = () => {
       )}
       {resultado?.datos && resultado.datos.totalPaginas > 1 && (
         <nav aria-label="Paginación de productos" className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm">
-          <button type="button" disabled={datos === undefined || pagina === 1} onClick={() => setPagina(pagina - 1)} className="min-h-11 rounded-md border px-3 font-semibold disabled:opacity-40">
+          <button type="button" disabled={datos === undefined || pagina === 1} onClick={() => setPagina(pagina - 1)} className="min-h-11 rounded-full bg-lima px-6 text-sm font-extrabold uppercase text-negro transition hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0">
             Anterior
           </button>
           <span aria-live="polite">Página {pagina} de {resultado.datos.totalPaginas}</span>
-          <button type="button" disabled={datos === undefined || pagina >= resultado.datos.totalPaginas} onClick={() => setPagina(pagina + 1)} className="min-h-11 rounded-md border px-3 font-semibold disabled:opacity-40">
+          <button type="button" disabled={datos === undefined || pagina >= resultado.datos.totalPaginas} onClick={() => setPagina(pagina + 1)} className="min-h-11 rounded-full bg-lima px-6 text-sm font-extrabold uppercase text-negro transition hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0">
             Siguiente
           </button>
         </nav>
