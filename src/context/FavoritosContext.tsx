@@ -1,9 +1,15 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useAuth } from './AuthContext';
+import type { Categoria } from '../interfaces/Categoria';
+import { listarCategorias } from '../helpers/queries';
 import type { Producto } from '../interfaces/Producto';
 
-type ProductoFavorito = Pick<Producto, '_id' | 'nombre' | 'imagen' | 'precio'>;
+export type ProductoFavorito = Pick<Producto, '_id' | 'nombre' | 'imagen' | 'precio' | 'categoria' | 'stock'>;
+
+type ProductoFavoritoBackend = Omit<ProductoFavorito, 'categoria'> & {
+  categoria: string | Categoria | null;
+};
 
 interface EstadoFavoritos {
   productos: ProductoFavorito[];
@@ -50,9 +56,20 @@ const FavoritosSesion = ({ activo, children }: { activo: boolean; children: Reac
           signal: controlador.signal,
         });
         if (!respuesta.ok) throw new Error('No se pudieron cargar tus favoritos.');
-        const datos: { productos: ProductoFavorito[] } = await respuesta.json();
+        const datos: { productos: ProductoFavoritoBackend[] } = await respuesta.json();
         if (controlador.signal.aborted) return;
-        setProductos(datos.productos);
+        const tieneIds = datos.productos.some(({ categoria }) =>
+          typeof categoria === 'string' && /^[a-f\d]{24}$/i.test(categoria));
+        const categorias = tieneIds ? await listarCategorias() : undefined;
+        const lista: Categoria[] = categorias?.ok ? await categorias.json().catch(() => []) : [];
+        const nombres = new Map(lista.map(({ _id, nombre }) => [_id, nombre]));
+        if (controlador.signal.aborted) return;
+        setProductos(datos.productos.map((producto) => ({
+          ...producto,
+          categoria: typeof producto.categoria === 'string'
+            ? nombres.get(producto.categoria) ?? (/^[a-f\d]{24}$/i.test(producto.categoria) ? '' : producto.categoria)
+            : producto.categoria?.nombre ?? '',
+        })));
         setCargaCorrecta(true);
       } catch {
         if (!controlador.signal.aborted) setError('No se pudieron cargar tus favoritos.');
