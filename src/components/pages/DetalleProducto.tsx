@@ -163,7 +163,7 @@ const DetalleProducto = () => {
       void Swal.fire({ text: 'Iniciá sesión para guardar favoritos.', icon: 'info' });
       return;
     }
-    void favoritos.cambiarFavorito(producto);
+    void favoritos.cambiarFavorito({ ...producto, categoria: nombreCategoria(producto) });
   };
 
   if (cargando) {

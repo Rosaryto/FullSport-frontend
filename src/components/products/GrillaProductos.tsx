@@ -173,7 +173,7 @@ const GrillaProductos = () => {
                     aria-label={`Favorito: ${producto.nombre}`}
                     aria-pressed={esFavorito}
                     disabled={favoritos.cargando || favoritos.guardando}
-                    className="absolute top-2 right-2 z-10 grid size-11 place-items-center rounded-full border border-black/10 bg-white text-negro disabled:opacity-60 aria-pressed:bg-lima"
+                    className="absolute top-2 right-2 z-10 grid size-11 place-items-center rounded-full border border-black/10 bg-white text-negro disabled:opacity-60"
                     onClick={() => {
                       if (!isAuthenticated) {
                         void Swal.fire({ text: 'Iniciá sesión para guardar favoritos.', icon: 'info' });
@@ -182,22 +182,22 @@ const GrillaProductos = () => {
                       void favoritos.cambiarFavorito({ ...producto, imagen: producto.imagen ?? '' });
                     }}
                   >
-                    {esFavorito ? <FiCheck aria-hidden="true" /> : <FiHeart aria-hidden="true" />}
+                    <FiHeart aria-hidden="true" className={esFavorito ? 'fill-coral text-coral' : undefined} />
                   </button>
                   <div className="flex flex-1 flex-col gap-2 p-3">
-                    <h3 className="break-words text-base leading-tight font-extrabold text-negro">
+                    <p className="text-[0.62rem] font-extrabold uppercase tracking-[0.12em] text-gris">{producto.categoria}</p>
+                    <p className="break-words text-base leading-tight font-extrabold text-negro">
                       <Link to={`/producto/${encodeURIComponent(producto._id)}`} className="after:absolute after:inset-0 focus-visible:underline">
                         {producto.nombre}
                       </Link>
-                    </h3>
-                    <p className="text-xs text-negro/65">{producto.categoria}</p>
+                    </p>
                     <p className="mt-auto font-titulo text-xl text-negro">{precioARS.format(producto.precio)}</p>
                     <button
                       type="button"
                       aria-label={`${textoCompra}: ${producto.nombre}`}
                       aria-disabled={enCarrito || agotado || agregandoProducto}
                       disabled={agotado || agregandoProducto}
-                      className="relative z-10 flex min-h-11 items-center justify-center gap-1 rounded-md bg-negro px-2 text-sm font-semibold text-white aria-disabled:bg-lima aria-disabled:text-negro disabled:bg-hueso disabled:text-negro/60"
+                      className="relative z-10 flex min-h-11 items-center justify-center gap-1 rounded-full bg-negro px-2 text-sm font-semibold text-white aria-disabled:bg-lima aria-disabled:text-negro disabled:bg-hueso disabled:text-negro/60"
                       onClick={() => void agregarProducto(producto._id, producto.nombre)}
                     >
                       {!agotado && enCarrito && <FiCheck aria-hidden="true" />}
