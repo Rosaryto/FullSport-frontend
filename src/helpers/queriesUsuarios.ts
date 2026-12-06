@@ -13,13 +13,13 @@ export const listarUsuarios = async () => {
 };
 
 // Los usuarios no se borran: se suspenden o se reactivan
-export const cambiarEstadoUsuario = async (id: string, suspendido: boolean) => {
+export const cambiarEstadoUsuario = async (id: string, activo: boolean) => {
   try {
     const respuesta = await fetch(`${urlUsuarios}/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ suspendido }),
+      body: JSON.stringify({ activo }),
     });
     return respuesta;
   } catch (error) {
