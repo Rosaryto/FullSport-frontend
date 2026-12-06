@@ -20,7 +20,7 @@ interface PieColumna {
 
 const qrFiscalComercio = import.meta.env.VITE_FULLSPORT_DATA_FISCAL_QR?.trim();
 const redes = [
-  { texto: 'Instagram', Icono: FaInstagram, externo: import.meta.env.VITE_FULLSPORT_INSTAGRAM?.trim() },
+  { texto: 'Instagram', Icono: FaInstagram, externo: 'https://www.instagram.com/fullsport_tienda/' },
   { texto: 'Facebook', Icono: FaFacebookF, externo: import.meta.env.VITE_FULLSPORT_FACEBOOK?.trim() },
   { texto: 'WhatsApp', Icono: FaWhatsapp, externo: whatsappContacto },
 ].filter(({ externo }) => Boolean(externo));
@@ -79,11 +79,20 @@ const Footer = () => {
             <br />
             equipamiento, ropa y accesorios.
           </p>
+          <ul aria-label="Redes sociales" className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
+            {redes.map(({ texto, Icono, externo }) => (
+              <li key={texto}>
+                <a href={externo} aria-label={texto} className="grid size-11 place-items-center rounded-full border border-white/25 text-hueso hover:text-lima focus-visible:outline-2 focus-visible:outline-lima">
+                  <Icono size={20} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         {COLUMNAS.map((columna) => (
           <div key={columna.titulo} className={columna.titulo === 'Contacto' ? 'col-span-2 min-w-0 text-center md:col-span-1 md:text-left' : 'min-w-0'}>
-            <h3 className="mb-4 text-[0.6rem] font-extrabold uppercase tracking-[0.16em] text-hueso">{columna.titulo}</h3>
+            <p className="mb-4 text-[0.6rem] font-extrabold uppercase tracking-[0.16em] text-hueso">{columna.titulo}</p>
             <ul>
               {columna.enlaces.map((enlace) => (
                 <li key={enlace.texto} className="mb-2.25">
@@ -93,17 +102,6 @@ const Footer = () => {
             </ul>
             {columna.titulo === 'Contacto' && (
               <>
-                {redes.length > 0 && (
-                  <ul aria-label="Redes sociales" className="mt-3 flex flex-wrap justify-center gap-2 md:justify-start">
-                    {redes.map(({ texto, Icono, externo }) => (
-                      <li key={texto}>
-                        <a href={externo} aria-label={texto} className="grid size-11 place-items-center rounded-md text-hueso hover:text-lima focus-visible:outline-2 focus-visible:outline-lima">
-                          <Icono size={20} aria-hidden="true" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
                 <img src={qrFiscalComercio || imagenDataFiscal} alt={qrFiscalComercio ? 'Código QR de Data Fiscal de FullSport' : 'Imagen provisoria de Data Fiscal'} className="mx-auto mt-4 h-auto w-36 max-w-full md:mx-0" />
               </>
             )}
