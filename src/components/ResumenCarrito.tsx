@@ -1,4 +1,5 @@
-import { FiArrowRight, FiLock } from 'react-icons/fi';
+import { FiLock } from 'react-icons/fi';
+import { SiMercadopago } from 'react-icons/si';
 
 interface ResumenProps {
   cantidadProductos: number;
@@ -50,11 +51,18 @@ export default function Resumen({
       <button
         type="button"
         onClick={onPagar}
-        className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-lima px-5.5 py-3.25 text-[0.7rem] font-extrabold uppercase tracking-[0.08em] text-negro transition hover:enabled:-translate-y-px hover:enabled:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
+        aria-label="Pagar con Mercado Pago"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#009EE3] px-5.5 py-3.25 text-[0.7rem] font-extrabold uppercase tracking-[0.08em] text-white transition hover:enabled:-translate-y-px hover:enabled:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
         disabled={vacio || procesando}
       >
-        {procesando ? 'Procesando...' : 'Pagar con Mercado Pago'}{' '}
-        {!procesando && <FiArrowRight aria-hidden="true" />}
+        {procesando ? (
+          'Procesando...'
+        ) : (
+          <>
+            <span>Pagar con</span>
+            <SiMercadopago aria-hidden="true" className="text-[1.1rem]" />
+          </>
+        )}
       </button>
 
       <div className="mt-3.5 flex gap-2.5 rounded-[10px] bg-borde-oscuro px-3.5 py-3">
