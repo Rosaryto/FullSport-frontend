@@ -44,7 +44,7 @@ export default function FilaProductoCarrito({ producto, onCambiarCantidad, onEli
           )}
         </div>
         <div className="min-w-0">
-          <div className={`mb-0.5 text-[0.56rem] fonr-extrabold uppercase tracking-[0.14rem] text-gris`}>{categoria}</div>
+          <div className={`mb-0.5 text-[0.56rem] font-extrabold uppercase tracking-[0.14rem] text-gris`}>{categoria}</div>
           <div className="text-[0.82rem] font-semibold leading-tight">{nombre}</div>
           <div
             className={`mt-0.5 flex items-center gap-1 text-[0.62rem] font-semibold before:size-1.5 before:rounded-full before:bg-current ${
@@ -89,7 +89,7 @@ export default function FilaProductoCarrito({ producto, onCambiarCantidad, onEli
 
       {/* Subtotal */}
       <div className="col-start-2 row-span-2 row-start-2 self-center text-right font-titulo text-[1.35rem] md:col-start-auto md:row-span-1 md:row-start-auto md:text-left md:text-[1.15rem]">
-        <span className={`mb-0.5 block font-sans md:hidden text-[0.56rem] fonr-extrabold uppercase tracking-[0.14rem] text-gris`}>Subtotal</span>
+        <span className={`mb-0.5 block md:hidden text-[0.56rem] font-extrabold uppercase tracking-[0.14rem] text-gris`}>Subtotal</span>
         {precioARS.format(precio * cantidad)}
       </div>
 

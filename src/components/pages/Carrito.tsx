@@ -302,7 +302,7 @@ const Carrito = () => {
   };
 
   return (
-    <div className="bg-hueso font-sans text-negro antialiased">
+    <div className="bg-hueso text-negro antialiased">
       {redirigiendo && <PantallaRedireccionPago url={checkoutUrl} />}
 
       <Portada
@@ -311,7 +311,7 @@ const Carrito = () => {
       />
 
       <main className="pb-12.5 pt-5 md:pb-17.5 md:pt-7.5">
-        <div className="mx-auto w-full max-w-[1000px] px-4 grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 md:px-6 lg:grid-cols-[2fr_1fr] lg:px-16">
           <div className="flex flex-col gap-6">
             {cargando ? (
               <div className="rounded-[20px] bg-white px-4 py-10 text-center text-gris md:px-5">

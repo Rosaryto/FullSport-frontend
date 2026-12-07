@@ -33,7 +33,7 @@ interface OpcionEnvio {
 }
 
 const OPCIONES: OpcionEnvio[] = [
-  { valor: 'domicilio', titulo: 'Envío a domicilio', detalle: `Gratis desde ${ENVIO_GRATIS_DESDE}` },
+  { valor: 'domicilio', titulo: 'Envío a domicilio', detalle: `Gratis desde $ ${ENVIO_GRATIS_DESDE.toLocaleString('es-AR')}` },
   { valor: 'retiro', titulo: 'Retiro en el local', detalle: 'Sin costo' },
 ];
 
