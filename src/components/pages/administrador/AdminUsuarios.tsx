@@ -40,12 +40,12 @@ const AdminUsuarios = () => {
   };
 
   const cambiarEstado = async (usuario: Usuario) => {
-    const accion = usuario.suspendido ? 'reactivar' : 'suspender';
+    const accion = usuario.activo ? 'suspender' : 'reactivar';
     const resultado = await Swal.fire({
-      title: `¿${usuario.suspendido ? 'Reactivar' : 'Suspender'} usuario?`,
-      text: usuario.suspendido
-        ? `${usuario.nombre} va a poder volver a entrar y comprar.`
-        : `${usuario.nombre} no va a poder entrar hasta que lo reactives.`,
+      title: `¿${usuario.activo ? 'Suspender' : 'Reactivar'} usuario?`,
+      text: usuario.activo
+        ? `${usuario.nombre} no va a poder entrar hasta que lo reactives.`
+        : `${usuario.nombre} va a poder volver a entrar y comprar.`,
       icon: 'question',
       showCancelButton: true,
       confirmButtonText: `Sí, ${accion}`,
@@ -55,7 +55,7 @@ const AdminUsuarios = () => {
     });
     if (!resultado.isConfirmed) return;
 
-    const respuesta = await cambiarEstadoUsuario(usuario._id, !usuario.suspendido);
+    const respuesta = await cambiarEstadoUsuario(usuario._id, !usuario.activo);
     if (respuesta && respuesta.status === 200) {
       obtenerUsuarios();
     } else {
@@ -121,6 +121,23 @@ const AdminUsuarios = () => {
               })}
             />
             <p className={estiloError}>{errors.nombre?.message}</p>
+          </div>
+          <div>
+            <label htmlFor="apellidoAdmin" className="mb-2 block font-semibold">
+              Apellido
+            </label>
+            <input
+              id="apellidoAdmin"
+              type="text"
+              placeholder="Ej.: Ana López"
+              className={estiloInput}
+              {...register('apellido', {
+                required: 'El apellido es obligatorio',
+                minLength: { value: 3, message: 'Mínimo 3 caracteres' },
+                maxLength: { value: 50, message: 'Máximo 50 caracteres' },
+              })}
+            />
+            <p className={estiloError}>{errors.apellido?.message}</p>
           </div>
           <div>
             <label htmlFor="emailAdmin" className="mb-2 block font-semibold">
@@ -208,10 +225,10 @@ const AdminUsuarios = () => {
                 </span>
                 <span
                   className={`text-sm font-semibold ${
-                    usuario.suspendido ? 'text-coral' : 'text-green-700'
+                    usuario.activo ? 'text-green-700' : 'text-coral'
                   }`}
                 >
-                  {usuario.suspendido ? 'Suspendido' : 'Activo'}
+                  {usuario.activo ? 'Activo' : 'Suspendido'}
                 </span>
               </p>
               <div className="col-start-2 row-span-3 row-start-1 flex w-28 justify-end md:col-start-auto md:row-span-1 md:row-start-auto">
@@ -222,12 +239,12 @@ const AdminUsuarios = () => {
                     type="button"
                     onClick={() => cambiarEstado(usuario)}
                     className={`rounded-full px-4 py-2 text-sm font-semibold ${
-                      usuario.suspendido
-                        ? 'bg-negro text-lima'
-                        : 'bg-coral/10 text-coral hover:bg-coral hover:text-white'
+                      usuario.activo
+                        ? 'bg-coral/10 text-coral hover:bg-coral hover:text-white'
+                        : 'bg-negro text-lima'
                     }`}
                   >
-                    {usuario.suspendido ? 'Reactivar' : 'Suspender'}
+                    {usuario.activo ? 'Suspender' : 'Reactivar'}
                   </button>
                 )}
               </div>
