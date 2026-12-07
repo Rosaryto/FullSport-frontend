@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { FiShoppingBag } from "react-icons/fi";
 import FilaProductoCarrito from "./FilaProductoCarrito";
 import type { ProductoCarrito } from "../datosProductosCarrito/TiposProductoCarrito";
 
@@ -14,7 +15,7 @@ export default function ListaCarrito({ productos, onCambiarCantidad, onEliminar,
     return (
       <div className="rounded-[20px] bg-blanco px-4 py-4.5 md:px-5 md:pt-5">
         <div className="py-10 text-center">
-          <i className="bi bi-bag block text-4xl text-gris" aria-hidden="true" />
+          <FiShoppingBag aria-hidden="true" className="mx-auto block text-4xl text-gris" />
           <p className="mb-4.5 mt-2.5 font-titulo text-[1.6rem] uppercase">Tu carrito está vacío</p>
           <Link
             to="/#productos"

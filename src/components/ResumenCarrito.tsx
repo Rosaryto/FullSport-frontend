@@ -1,3 +1,5 @@
+import { FiArrowRight, FiLock } from 'react-icons/fi';
+
 interface ResumenProps {
   cantidadProductos: number;
   subtotal: number;
@@ -52,11 +54,11 @@ export default function Resumen({
         disabled={vacio || procesando}
       >
         {procesando ? 'Procesando...' : 'Pagar con Mercado Pago'}{' '}
-        {!procesando && <i className="bi bi-arrow-right" aria-hidden="true" />}
+        {!procesando && <FiArrowRight aria-hidden="true" />}
       </button>
 
-      <div className="mt-3.5 flex gap-2.5 rounded-[10px] bg-gris-oscuro px-3.5 py-3">
-        <i className="bi bi-lock shrink-0 text-[0.8rem] text-lima" aria-hidden="true" />
+      <div className="mt-3.5 flex gap-2.5 rounded-[10px] bg-borde-oscuro px-3.5 py-3">
+        <FiLock aria-hidden="true" className="shrink-0 text-[0.8rem] text-lima" />
         <p className="text-[0.62rem] leading-[1.6] text-[#c9c9cc]">
           Te llevamos al checkout de Mercado Pago para pagar con tarjeta, dinero en cuenta o
           efectivo. Para comprar tenés que haber iniciado sesión.
