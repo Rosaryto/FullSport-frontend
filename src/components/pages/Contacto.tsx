@@ -133,14 +133,14 @@ const Contacto = () => {
           <div className="border-t border-stone-300">
             {preguntas.map(([pregunta, respuesta], indice) => (
               <div key={pregunta} className="border-b border-stone-300">
-                <h3>
+                <div>
                   <button type="button" aria-expanded={preguntaAbierta === indice} aria-controls={`respuesta-contacto-${indice}`} onClick={() => setPreguntaAbierta((actual) => actual === indice ? null : indice)} className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left font-extrabold focus-visible:outline-2 focus-visible:outline-negro sm:text-lg">
                     {pregunta}
                     <span className="grid size-[2.125rem] shrink-0 place-items-center rounded-full bg-negro text-lima" aria-hidden="true">
                       {preguntaAbierta === indice ? <FiMinus /> : <FiPlus />}
                     </span>
                   </button>
-                </h3>
+                </div>
                 <p id={`respuesta-contacto-${indice}`} hidden={preguntaAbierta !== indice} className="pb-5 leading-relaxed text-zinc-700">{respuesta}</p>
               </div>
             ))}
