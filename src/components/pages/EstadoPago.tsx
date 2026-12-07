@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { IconType } from 'react-icons';
-import { FiArrowLeft, FiCheck, FiClock, FiShoppingBag, FiX } from 'react-icons/fi';
+import { FiCheck, FiClock, FiX } from 'react-icons/fi';
 import type {
   DetalleOrden,
   EstadoPago as EstadoPagoTipo,
@@ -32,11 +32,11 @@ interface ConfiguracionEstado {
 const CONFIG: Record<EstadoPagoTipo, ConfiguracionEstado> = {
   aprobado: {
     titulo: '¡Pago aprobado!',
-    subtitulo: 'Gracias por tu compra. Te enviamos el detalle a tu mail.',
+    subtitulo: 'Gracias por tu compra. Podés ver el detalle en Mis compras.',
     Icono: FiCheck,
     circulo: 'bg-exito text-blanco',
     
-    accionPrincipal: { texto: 'Ver mis productos', destino: '/#productos' },
+    accionPrincipal: { texto: 'Ver mis compras', destino: '/mis-compras' },
     accionSecundaria: { texto: 'Seguir comprando', destino: '/' },
   },
   pendiente: {
@@ -66,7 +66,7 @@ const precioARS = new Intl.NumberFormat('es-AR', {
 const clasePill =
   'inline-flex min-h-8 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.68rem] font-extrabold uppercase tracking-wider transition';
 
-const EstadoPago = ({ estado, onOpenLogin }: EstadoPagoProps) => {
+const EstadoPago = ({ estado }: EstadoPagoProps) => {
   const [parametros] = useSearchParams();
   const { isAuthenticated } = useAuth();
 
@@ -145,39 +145,32 @@ const EstadoPago = ({ estado, onOpenLogin }: EstadoPagoProps) => {
 
   return (
     <main className="min-h-screen bg-hueso text-negro">
-      {/* Portada oscura con accesos rápidos, como en el mockup */}
       <section className="bg-negro pb-40 pt-8 text-blanco sm:pb-44">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-2.5 px-4">
-          <Link
-            to="/carrito"
-            className={`${clasePill} border border-lima bg-lima text-negro hover:brightness-105`}
-          >
-            <FiArrowLeft aria-hidden="true" /> Carrito
-          </Link>
-
-          <Link
-            to="/"
-            className={`${clasePill} border border-lima bg-lima text-negro hover:brightness-105`}
-          >
-            <FiArrowLeft aria-hidden="true" /> Inicio
-          </Link>
-
-          {isAuthenticated ? (
-            <Link
-              to="/favoritos"
-              className={`${clasePill} border border-lima text-lima hover:bg-lima hover:text-negro`}
-            >
-              <FiArrowLeft aria-hidden="true" /> Perfil
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={onOpenLogin}
-              className={`${clasePill} border border-lima text-lima hover:bg-lima hover:text-negro`}
-            >
-              <FiArrowLeft aria-hidden="true" /> Perfil
-            </button>
-          )}
+        <div className="mx-auto w-full max-w-7xl px-4 md:px-6 lg:px-16">
+          <ol className="flex flex-wrap gap-2" aria-label="Pasos de la compra">
+            {[
+              { texto: 'Carrito', completado: true },
+              { texto: 'Envío', completado: true },
+              { texto: 'Pago', completado: false },
+            ].map((paso, indice) => (
+              <li
+                key={paso.texto}
+                aria-label={`${paso.texto}: ${paso.completado ? 'completado' : 'pendiente'}`}
+                className={`${clasePill} border ${
+                  paso.completado
+                    ? 'border-exito bg-exito text-blanco'
+                    : 'border-lima bg-lima text-negro'
+                }`}
+              >
+                {paso.completado ? (
+                  <FiCheck aria-hidden="true" />
+                ) : (
+                  <span>{indice + 1} ·</span>
+                )}
+                <span>{paso.texto}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -214,7 +207,7 @@ const EstadoPago = ({ estado, onOpenLogin }: EstadoPagoProps) => {
           <dl className="mt-8 rounded-2xl bg-hueso px-5 py-4 text-left text-sm sm:px-7">
             <div className="flex items-center justify-between gap-4 border-b border-negro/10 py-2.5">
               <dt className="text-gris">N° de orden</dt>
-              <dd className="max-w-[60%] truncate font-mono text-xs font-bold text-negro sm:text-sm">
+              <dd className="max-w-[60%] truncate text-xs font-bold text-negro sm:text-sm">
                 {textoNumeroOrden}
               </dd>
             </div>
@@ -282,18 +275,7 @@ const EstadoPago = ({ estado, onOpenLogin }: EstadoPagoProps) => {
           </div>
 
         </article>
-
-        <div className="mt-8 flex justify-center">
-          <Link
-            to="/mis-compras"
-            className={`${clasePill} border border-negro bg-negro text-lima hover:brightness-125`}
-          >
-            <FiShoppingBag aria-hidden="true" /> Ver mis compras
-          </Link>
-        </div>
       </div>
-
-
     </main>
   );
 };

@@ -250,7 +250,7 @@ const MisCompras = () => {
                 <div
                   className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 py-4 ${COLUMNAS}`}
                 >
-                  <p className="font-titulo text-xl uppercase leading-none">
+                  <p className="font-extrabold">
                     {numeroOrden(orden._id)}
                   </p>
                   <p className="col-start-1 text-xs text-gris md:col-start-auto md:text-sm md:text-negro">
@@ -258,7 +258,7 @@ const MisCompras = () => {
                     <span className="md:hidden"> · {textoCantidad}</span>
                   </p>
                   <p className="hidden text-sm md:block">{textoCantidad}</p>
-                  <p className="col-start-2 row-start-1 text-right font-extrabold md:col-start-auto md:row-start-auto md:text-left">
+                  <p className="col-start-2 row-start-1 text-right font-titulo text-xl md:col-start-auto md:row-start-auto md:text-left">
                     {precioARS.format(orden.montoTotal)}
                   </p>
                   <div className="col-start-1 mt-1 md:col-start-auto md:mt-0">
