@@ -118,7 +118,7 @@ const SliderDestacados = () => {
             </p>
             <p className="mt-1 text-sm font-semibold">{producto.nombre}</p>
             <div className="mt-1 flex items-center gap-3">
-              <span className="font-titulo text-2xl">$ {producto.precio.toLocaleString('es-AR')}</span>
+              <span className="font-titulo text-2xl">$ {producto.precio.toLocaleString('es-AR', { minimumFractionDigits: 2 })}</span>
               {stockBajo && (
                 <span className="rounded-full bg-coral px-2 py-0.5 text-[0.6rem] font-extrabold uppercase text-negro">
                   Quedan {producto.stock}
