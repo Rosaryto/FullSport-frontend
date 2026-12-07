@@ -32,6 +32,7 @@ const Contacto = () => {
     try {
       const respuesta = await fetch('/contacto-formulario.html', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
           'form-name': 'contacto',
           nombre: nombre.trim(),
@@ -127,7 +128,7 @@ const Contacto = () => {
         </section>
         <section aria-labelledby="preguntas-frecuentes" className="min-w-0">
           <p className="text-sm font-bold uppercase tracking-[0.12em] text-zinc-500">Ayuda</p>
-          <h2 id="preguntas-frecuentes" className="mb-4 mt-2 font-titulo text-4xl uppercase leading-tight xl:text-[3.5rem]">
+          <h2 id="preguntas-frecuentes" className="mb-4 mt-2 font-texto! text-4xl font-extrabold uppercase leading-tight xl:text-[3.5rem]">
             Preguntas frecuentes
           </h2>
           <div className="border-t border-stone-300">
