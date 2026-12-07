@@ -32,6 +32,7 @@ const Contacto = () => {
     try {
       const respuesta = await fetch('/contacto-formulario.html', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
           'form-name': 'contacto',
           nombre: nombre.trim(),
@@ -53,7 +54,7 @@ const Contacto = () => {
       <header className="bg-negro text-blanco">
         <div className="mx-auto max-w-360 px-5 pb-10 pt-8 sm:px-8 lg:px-16 lg:pb-12">
           <nav aria-label="Ubicación" className="flex items-center gap-2 text-sm">
-            <Link to="/" className="text-zinc-400 hover:text-blanco">Home</Link>
+            <Link to="/" className="text-zinc-400 hover:text-blanco">Inicio</Link>
             <span aria-hidden="true" className="text-zinc-400">/</span>
             <span aria-current="page" className="text-lima">Contacto</span>
           </nav>
@@ -127,20 +128,20 @@ const Contacto = () => {
         </section>
         <section aria-labelledby="preguntas-frecuentes" className="min-w-0">
           <p className="text-sm font-bold uppercase tracking-[0.12em] text-zinc-500">Ayuda</p>
-          <h2 id="preguntas-frecuentes" className="mb-4 mt-2 font-titulo text-4xl uppercase leading-tight xl:text-[3.5rem]">
+          <h2 id="preguntas-frecuentes" className="mb-4 mt-2 font-texto! text-4xl font-extrabold uppercase leading-tight xl:text-[3.5rem]">
             Preguntas frecuentes
           </h2>
           <div className="border-t border-stone-300">
             {preguntas.map(([pregunta, respuesta], indice) => (
               <div key={pregunta} className="border-b border-stone-300">
-                <h3>
+                <div>
                   <button type="button" aria-expanded={preguntaAbierta === indice} aria-controls={`respuesta-contacto-${indice}`} onClick={() => setPreguntaAbierta((actual) => actual === indice ? null : indice)} className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left font-extrabold focus-visible:outline-2 focus-visible:outline-negro sm:text-lg">
                     {pregunta}
                     <span className="grid size-[2.125rem] shrink-0 place-items-center rounded-full bg-negro text-lima" aria-hidden="true">
                       {preguntaAbierta === indice ? <FiMinus /> : <FiPlus />}
                     </span>
                   </button>
-                </h3>
+                </div>
                 <p id={`respuesta-contacto-${indice}`} hidden={preguntaAbierta !== indice} className="pb-5 leading-relaxed text-zinc-700">{respuesta}</p>
               </div>
             ))}

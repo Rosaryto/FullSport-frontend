@@ -186,6 +186,8 @@ const LoginModal = ({
                 className="min-w-0 w-full bg-transparent px-3 py-2.5 text-sm text-white outline-none placeholder:text-[#77777D]"
                 {...register("email", {
                   required: "El correo electrónico es obligatorio",
+                  minLength: { value: 6, message: "Mínimo 6 caracteres" },
+                  maxLength: { value: 254, message: "Máximo 254 caracteres" },
                   pattern: {
                     value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                     message: "Ingresá un correo electrónico válido",
@@ -236,6 +238,8 @@ const LoginModal = ({
                 className="min-w-0 w-full bg-transparent px-3 py-2.5 text-sm text-white outline-none placeholder:text-[#77777D]"
                 {...register("password", {
                   required: "La contraseña es obligatoria",
+                  minLength: { value: 8, message: "Mínimo 8 caracteres" },
+                  maxLength: { value: 64, message: "Máximo 64 caracteres" },
                 })}
               />
 
