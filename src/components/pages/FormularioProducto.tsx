@@ -8,12 +8,13 @@ import {
   editarProducto,
   listarCategorias,
   obtenerProducto,
+  subirImagen,
 } from '../../helpers/queries';
 import type { ProductoBackend, ProductoFormulario } from '../../interfaces/Producto';
 import type { Categoria } from '../../interfaces/Categoria';
 
 const estiloInput =
-  'w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none focus:border-negro';
+  'w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none placeholder:text-gris focus:border-negro';
 const estiloError = 'mt-1 text-sm font-semibold text-coral';
 
 // F02 · Administrador · Rosario
@@ -22,6 +23,7 @@ const FormularioProducto = () => {
   const { id } = useParams();
   const navegacion = useNavigate();
   const [categorias, setCategorias] = useState<Categoria[]>([]);
+  const [subiendoFoto, setSubiendoFoto] = useState(false);
 
   const {
     register,
@@ -74,6 +76,29 @@ const FormularioProducto = () => {
     }
   };
 
+  // Al elegir una foto, el backend la sube a Cloudinary y completamos el link solo
+  const elegirFoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const archivo = e.target.files?.[0];
+    if (!archivo) return;
+
+    setSubiendoFoto(true);
+    const respuesta = await subirImagen(archivo);
+    if (respuesta && respuesta.status === 201) {
+      const datos: { url: string } = await respuesta.json();
+      setValue('imagen', datos.url, { shouldValidate: true });
+    } else {
+      const datos = respuesta ? await respuesta.json() : null;
+      Swal.fire({
+        title: 'No se pudo subir la foto',
+        text: datos?.mensaje || 'Intentá de nuevo en unos minutos.',
+        icon: 'error',
+        confirmButtonColor: '#0B0B0C',
+      });
+    }
+    setSubiendoFoto(false);
+    e.target.value = '';
+  };
+
   const guardar = async (producto: ProductoFormulario) => {
     // Todo viaja como JSON
     const respuesta = id ? await editarProducto(id, producto) : await crearProducto(producto);
@@ -108,7 +133,7 @@ const FormularioProducto = () => {
       <form
         onSubmit={handleSubmit(guardar)}
         noValidate
-        className="mt-8 rounded-3xl border-2 border-negro bg-white p-5 md:p-7"
+        className="mt-8 rounded-3xl border-2 border-negro bg-white p-5 text-negro md:p-7"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 className="font-titulo text-3xl uppercase md:text-4xl">
@@ -136,20 +161,34 @@ const FormularioProducto = () => {
               ) : (
                 <FaImage className="hidden text-2xl lg:block" />
               )}
+              <label
+                htmlFor="archivoImagen"
+                className="cursor-pointer rounded-full bg-negro px-5 py-2 text-sm font-bold uppercase text-lima"
+              >
+                {subiendoFoto ? 'Subiendo foto...' : 'Elegir foto'}
+              </label>
+              <input
+                id="archivoImagen"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                disabled={subiendoFoto}
+                onChange={elegirFoto}
+              />
+              <p className="text-xs text-gris">JPG, PNG o WEBP, hasta 2 MB</p>
               <label htmlFor="imagen" className="font-semibold">
-                Link de la imagen
+                O pegá el link de la imagen
               </label>
               <input
                 id="imagen"
                 type="url"
-                placeholder="https://..."
+                placeholder="https://ejemplo.com/imagen.jpg"
                 className={estiloInput}
                 {...register('imagen', {
                   required: 'La imagen es obligatoria',
-                  pattern: {
-                    value: /^https?:\/\/.+/,
-                    message: 'Tiene que ser un link que empiece con http:// o https://',
-                  },
+                  validate: (valor) =>
+                    (/^https?:\/\//i.test(valor) && URL.canParse(valor)) ||
+                    'Ingresá una URL de imagen HTTP o HTTPS válida',
                 })}
               />
             </div>
@@ -259,7 +298,7 @@ const FormularioProducto = () => {
             <div className="flex gap-3 md:col-span-2">
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || subiendoFoto}
                 className="flex-1 rounded-full bg-lima px-6 py-4 font-bold uppercase disabled:opacity-60"
               >
                 {isSubmitting ? 'Guardando...' : 'Guardar'}

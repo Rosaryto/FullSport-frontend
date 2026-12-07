@@ -1,4 +1,4 @@
-const email = import.meta.env.VITE_FULLSPORT_EMAIL?.trim() || 'fullsport@gmail.com';
+const email = import.meta.env.VITE_FULLSPORT_EMAIL?.trim() || 'fullsport.dev@gmail.com';
 const telefono = import.meta.env.VITE_FULLSPORT_TELEFONO?.trim();
 const direccion = import.meta.env.VITE_FULLSPORT_DIRECCION?.trim();
 export const whatsappContacto = import.meta.env.VITE_FULLSPORT_WHATSAPP?.trim();

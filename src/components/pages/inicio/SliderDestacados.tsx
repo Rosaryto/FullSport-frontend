@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
-import type { Producto } from '../../../interfaces/Producto';
-import { productosDestacados } from '../../../datosProductosPrueba/productosDestacados';
+import type { Producto, RespuestaProductos } from '../../../interfaces/Producto';
+import { listarDestacados } from '../../../helpers/queries';
 import { STOCK_BAJO } from '../../../datosProductosCarrito/ProductoCarrito';
 
 // P02 · Slider de productos destacados del inicio
@@ -13,10 +13,17 @@ const SliderDestacados = () => {
   const [destacados, setDestacados] = useState<Producto[]>([]);
   const [actual, setActual] = useState(0);
 
-  const cargarDestacados = () => {
-    // Por ahora usamos los productos de prueba.
-    // Cuando B03 esté en dev, acá se llama a listarProductos y se guardan los que tienen destacado en true.
-    setDestacados(productosDestacados.filter((producto) => producto.destacado));
+  // Trae del backend los productos que el administrador marcó como destacados
+  const cargarDestacados = async () => {
+    const respuesta = await listarDestacados();
+    if (respuesta && respuesta.status === 200) {
+      const datos: RespuestaProductos = await respuesta.json();
+      const productos: Producto[] = datos.productos.map((producto) => ({
+        ...producto,
+        categoria: producto.categoria ? producto.categoria.nombre : '',
+      }));
+      setDestacados(productos);
+    }
   };
 
   useEffect(() => {
@@ -74,12 +81,12 @@ const SliderDestacados = () => {
             >
               Comprar ahora <FiArrowRight />
             </Link>
-            <a
-              href="#productos"
+            <Link
+              to="/destacados"
               className="hidden rounded-full border border-borde-oscuro px-6 py-3 text-sm font-semibold text-white transition hover:border-gris md:inline-block"
             >
               Ver destacados
-            </a>
+            </Link>
           </div>
 
           <ul className="mt-10 hidden flex-wrap gap-x-6 gap-y-2 text-xs text-gris md:flex">

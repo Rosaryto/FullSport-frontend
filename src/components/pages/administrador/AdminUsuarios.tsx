@@ -9,7 +9,7 @@ import {
 import type { AdminFormulario, Usuario } from '../../../interfaces/Usuario';
 
 const estiloInput =
-  'w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none focus:border-negro';
+  'w-full rounded-xl border border-gris/50 bg-white px-4 py-3 outline-none placeholder:text-gris focus:border-negro';
 const estiloError = 'mt-1 text-sm font-semibold text-coral';
 
 // F02 · Administrador · Rosario
@@ -40,12 +40,12 @@ const AdminUsuarios = () => {
   };
 
   const cambiarEstado = async (usuario: Usuario) => {
-    const accion = usuario.activo ? 'suspender' : 'reactivar';
+    const accion = !usuario.activo ? 'reactivar' : 'suspender';
     const resultado = await Swal.fire({
-      title: `¿${usuario.activo ? 'Suspender' : 'Reactivar'} usuario?`,
-      text: usuario.activo
-        ? `${usuario.nombre} no va a poder entrar hasta que lo reactives.`
-        : `${usuario.nombre} va a poder volver a entrar y comprar.`,
+      title: `¿${!usuario.activo ? 'Reactivar' : 'Suspender'} usuario?`,
+      text: !usuario.activo
+        ? `${usuario.nombre} ${usuario.apellido} va a poder volver a entrar y comprar.`
+        : `${usuario.nombre} ${usuario.apellido} no va a poder entrar hasta que lo reactives.`,
       icon: 'question',
       showCancelButton: true,
       confirmButtonText: `Sí, ${accion}`,
@@ -73,16 +73,18 @@ const AdminUsuarios = () => {
     if (respuesta && respuesta.status === 201) {
       Swal.fire({
         title: 'Administrador creado',
-        text: `${admin.nombre} ya puede entrar como administrador.`,
+        text: `${admin.nombre} ${admin.apellido} ya puede entrar como administrador.`,
         icon: 'success',
         confirmButtonColor: '#0B0B0C',
       });
       reset();
       obtenerUsuarios();
     } else {
+      // Si el back explica el motivo (por ejemplo, email ya registrado), lo mostramos
+      const datos = respuesta ? await respuesta.json().catch(() => null) : null;
       Swal.fire({
         title: 'No se pudo crear',
-        text: 'Revisá que el email no esté registrado.',
+        text: datos?.mensaje || 'Intentá de nuevo en unos minutos.',
         icon: 'error',
         confirmButtonColor: '#0B0B0C',
       });
@@ -101,10 +103,10 @@ const AdminUsuarios = () => {
       <form
         onSubmit={handleSubmit(guardarAdmin)}
         noValidate
-        className="mt-8 rounded-3xl border-2 border-negro bg-white p-5 md:p-7"
+        className="mt-8 rounded-3xl border-2 border-negro bg-white p-5 text-negro md:p-7"
       >
         <h2 className="font-titulo text-3xl uppercase">Nuevo administrador</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div>
             <label htmlFor="nombreAdmin" className="mb-2 block font-semibold">
               Nombre
@@ -112,12 +114,12 @@ const AdminUsuarios = () => {
             <input
               id="nombreAdmin"
               type="text"
-              placeholder="Ej.: Ana López"
+              placeholder="Ej.: Ana"
               className={estiloInput}
               {...register('nombre', {
                 required: 'El nombre es obligatorio',
                 minLength: { value: 3, message: 'Mínimo 3 caracteres' },
-                maxLength: { value: 50, message: 'Máximo 50 caracteres' },
+                maxLength: { value: 60, message: 'Máximo 60 caracteres' },
               })}
             />
             <p className={estiloError}>{errors.nombre?.message}</p>
@@ -129,12 +131,12 @@ const AdminUsuarios = () => {
             <input
               id="apellidoAdmin"
               type="text"
-              placeholder="Ej.: Ana López"
+              placeholder="Ej.: López"
               className={estiloInput}
               {...register('apellido', {
                 required: 'El apellido es obligatorio',
-                minLength: { value: 3, message: 'Mínimo 3 caracteres' },
-                maxLength: { value: 50, message: 'Máximo 50 caracteres' },
+                minLength: { value: 2, message: 'Mínimo 2 caracteres' },
+                maxLength: { value: 60, message: 'Máximo 60 caracteres' },
               })}
             />
             <p className={estiloError}>{errors.apellido?.message}</p>
@@ -173,6 +175,14 @@ const AdminUsuarios = () => {
                 required: 'La contraseña es obligatoria',
                 minLength: { value: 8, message: 'Mínimo 8 caracteres' },
                 maxLength: { value: 30, message: 'Máximo 30 caracteres' },
+                // Lo mismo que pide el registro: mayúscula, minúscula, número y carácter especial
+                validate: {
+                  mayuscula: (valor) => /[A-Z]/.test(valor) || 'Falta una mayúscula',
+                  minuscula: (valor) => /[a-z]/.test(valor) || 'Falta una minúscula',
+                  numero: (valor) => /[0-9]/.test(valor) || 'Falta un número',
+                  especial: (valor) =>
+                    /[^A-Za-z0-9\s]/.test(valor) || 'Falta un carácter especial (por ejemplo ! o #)',
+                },
               })}
             />
             <p className={estiloError}>{errors.password?.message}</p>
@@ -187,7 +197,7 @@ const AdminUsuarios = () => {
         </button>
       </form>
 
-      <div className="mt-8 rounded-3xl bg-white p-5">
+      <div className="mt-8 rounded-3xl bg-white p-5 text-negro">
         <div className="hidden grid-cols-[2fr_2fr_1fr_1fr_auto] gap-3 border-b border-hueso pb-3 text-xs font-semibold uppercase tracking-widest text-gris md:grid">
           <span>Nombre</span>
           <span>Email</span>
@@ -211,7 +221,9 @@ const AdminUsuarios = () => {
               key={usuario._id}
               className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-b border-hueso py-4 md:grid-cols-[2fr_2fr_1fr_1fr_auto]"
             >
-              <p className="font-semibold">{usuario.nombre}</p>
+              <p className="font-semibold">
+                {usuario.nombre} {usuario.apellido}
+              </p>
               <p className="col-start-1 break-all text-sm text-gris md:col-start-auto md:text-base">
                 {usuario.email}
               </p>
@@ -225,10 +237,10 @@ const AdminUsuarios = () => {
                 </span>
                 <span
                   className={`text-sm font-semibold ${
-                    usuario.activo ? 'text-green-700' : 'text-coral'
+                    !usuario.activo ? 'text-coral' : 'text-green-700'
                   }`}
                 >
-                  {usuario.activo ? 'Activo' : 'Suspendido'}
+                  {!usuario.activo ? 'Suspendido' : 'Activo'}
                 </span>
               </p>
               <div className="col-start-2 row-span-3 row-start-1 flex w-28 justify-end md:col-start-auto md:row-span-1 md:row-start-auto">
@@ -239,12 +251,12 @@ const AdminUsuarios = () => {
                     type="button"
                     onClick={() => cambiarEstado(usuario)}
                     className={`rounded-full px-4 py-2 text-sm font-semibold ${
-                      usuario.activo
-                        ? 'bg-coral/10 text-coral hover:bg-coral hover:text-white'
-                        : 'bg-negro text-lima'
+                      !usuario.activo
+                        ? 'bg-negro text-lima'
+                        : 'bg-coral/10 text-coral hover:bg-coral hover:text-white'
                     }`}
                   >
-                    {usuario.activo ? 'Suspender' : 'Reactivar'}
+                    {!usuario.activo ? 'Reactivar' : 'Suspender'}
                   </button>
                 )}
               </div>

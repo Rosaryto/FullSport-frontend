@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext.tsx";
 import LoginModal from "./auth/LoginModal.tsx";
 import RegisterModal from "./auth/RegisterModal.tsx";
@@ -6,6 +6,7 @@ import {
   BrowserRouter,
   Routes,
   Route,
+  Navigate,
   useLocation,
   useNavigate,
 } from "react-router";
@@ -15,15 +16,18 @@ import Menu from "./components/shared/Menu";
 import Footer from "./components/shared/Footer";
 import PantallaCarga from "./components/shared/PantallaCarga";
 import Inicio from "./components/pages/Inicio";
+import Destacados from "./components/pages/Destacados";
 import DetalleProducto from "./components/pages/DetalleProducto";
 import Carrito from "./components/pages/Carrito";
 import Favoritos from "./components/pages/Favoritos";
 import Busqueda from "./components/pages/Busqueda";
+import MisCompras from "./components/pages/MisCompras";
 import RecuperarPassword from "./components/pages/RecuperarPassword.tsx";
 import Contacto from "./components/pages/Contacto";
 import Ayuda from "./components/pages/Ayuda";
 import PagoExitoso from "./components/pages/PagoExitoso";
 import PagoFallido from "./components/pages/PagoFallido";
+import PagoPendiente from "./components/pages/PagoPendiente";
 import Administrador from "./components/pages/Administrador";
 import FormularioProducto from "./components/pages/FormularioProducto";
 import PanelAdmin from "./components/pages/administrador/PanelAdmin";
@@ -31,6 +35,7 @@ import AdminCategorias from "./components/pages/administrador/AdminCategorias";
 import AdminUsuarios from "./components/pages/administrador/AdminUsuarios";
 import Error404 from "./components/pages/Error404";
 import ProtectorAdmin from "./components/routes/ProtectorAdmin";
+import { obtenerCarrito } from "./helpers/queries";
 
 const RUTA_RECUPERACION = "/RecuperarPassword";
 
@@ -43,9 +48,48 @@ function AppContent() {
   const [cantidadCarrito, setCantidadCarrito] = useState(0);
   const [isLoginOpen, setIsLoginOpen] = useState(true);
 
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) return;
+
+    let activo = true;
+
+    const cargarContadorCarrito = async () => {
+      const respuesta = await obtenerCarrito();
+      if (!activo || !respuesta?.ok) return;
+
+      const datos = await respuesta.json().catch(() => null);
+      if (!activo || !Array.isArray(datos?.items)) return;
+
+      const total = datos.items.reduce(
+        (acumulado: number, item: { cantidad: number }) =>
+          acumulado + item.cantidad,
+        0,
+      );
+      setCantidadCarrito(total);
+    };
+
+    void cargarContadorCarrito();
+
+    return () => {
+      activo = false;
+    };
+  }, [isAuthenticated, isLoading]);
+
   const rutaActual = location.pathname.toLowerCase().replace(/\/+$/, "");
   const enAtencion = rutaActual === "/contacto" || rutaActual === "/ayuda";
-  const rutaPublicaSinModal = enAtencion || rutaActual === RUTA_RECUPERACION.toLowerCase();
+  const enPago =
+    rutaActual.startsWith("/pago") ||
+    rutaActual === "/pago-exitoso" ||
+    rutaActual === "/pago-fallido";
+  const rutaPublicaSinModal =
+    enAtencion || enPago || rutaActual === RUTA_RECUPERACION.toLowerCase();
+
+  // Abre el login desde el menú o desde la página de pago.
+  const abrirLogin = () => {
+    navigate("/");
+    setIsRegisterOpen(false);
+    setIsLoginOpen(true);
+  };
 
   // SESIÓN → MODALES
   // Cambios de sesión durante el render (patrón "adjusting state when
@@ -65,18 +109,14 @@ function AppContent() {
   return (
     <AppContext.Provider
       value={{
-        cantidadCarrito,
+        cantidadCarrito: isAuthenticated ? cantidadCarrito : 0,
         setCantidadCarrito,
       }}
     >
       {/* Acá solo se pasan las acciones de sesión. Se navega a "/" para
           que los modales puedan abrirse desde las páginas de acceso público. */}
       <Menu
-        onOpenLogin={() => {
-          navigate("/");
-          setIsRegisterOpen(false);
-          setIsLoginOpen(true);
-        }}
+        onOpenLogin={abrirLogin}
         onOpenRegister={() => {
           navigate("/");
           setIsLoginOpen(false);
@@ -85,9 +125,11 @@ function AppContent() {
       />
       <Routes>
         <Route path="/" element={<Inicio />} />
+        <Route path="/destacados" element={<Destacados />} />
         <Route path="/producto/:id" element={<DetalleProducto />} />
         <Route path="/carrito" element={<Carrito />} />
         <Route path="/favoritos" element={<Favoritos />} />
+        <Route path="/mis-compras" element={<MisCompras />} />
         <Route path="/busqueda" element={<Busqueda />} />
         <Route
           path={RUTA_RECUPERACION}
@@ -103,8 +145,11 @@ function AppContent() {
         />
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/ayuda" element={<Ayuda />} />
-        <Route path="/pago-exitoso" element={<PagoExitoso />} />
-        <Route path="/pago-fallido" element={<PagoFallido />} />
+        <Route path="/pago/exito" element={<PagoExitoso onOpenLogin={abrirLogin} />} />
+        <Route path="/pago/error" element={<PagoFallido onOpenLogin={abrirLogin} />} />
+        <Route path="/pago/pendiente" element={<PagoPendiente onOpenLogin={abrirLogin} />} />
+        <Route path="/pago-exitoso" element={<Navigate to="/pago/exito" replace />} />
+        <Route path="/pago-fallido" element={<Navigate to="/pago/error" replace />} />
         <Route path="/administrador" element={<ProtectorAdmin />}>
           <Route element={<PanelAdmin />}>
             <Route index element={<Administrador />} />

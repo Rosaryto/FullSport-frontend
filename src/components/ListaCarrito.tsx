@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import FilaProductoCarrito from "./FilaProductoCarrito";
 import type { ProductoCarrito } from "../datosProductosCarrito/TiposProductoCarrito";
 
@@ -15,9 +16,12 @@ export default function ListaCarrito({ productos, onCambiarCantidad, onEliminar,
         <div className="py-10 text-center">
           <i className="bi bi-bag block text-4xl text-gris" aria-hidden="true" />
           <p className="mb-4.5 mt-2.5 font-titulo text-[1.6rem] uppercase">Tu carrito está vacío</p>
-          <a href="#" className="'inline-flex items-center justify-center gap-1.5 rounded-full bg-lima px-5.5 py-3.25 ' +
-  'text-[0.7rem] font-extrabold uppercase tracking-[0.08em] text-negro transition ' +
-  'hover:enabled:-translate-y-px hover:enabled:brightness-105 disabled:cursor-not-allowed disabled:opacity-40'">Ver productos</a>
+          <Link
+            to="/#productos"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-lima px-5.5 py-3.25 text-[0.7rem] font-extrabold uppercase tracking-[0.08em] text-negro transition hover:-translate-y-px hover:brightness-105"
+          >
+            Ver productos
+          </Link>
         </div>
       </div>
     );

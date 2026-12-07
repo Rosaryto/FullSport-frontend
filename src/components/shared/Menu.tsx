@@ -128,9 +128,9 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
             />
           </form>
           <NavLink to="/" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Inicio</NavLink>
-          <a href="/#destacados" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Destacado</a>
+          <NavLink to="/destacados" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Destacado</NavLink>
           <NavLink to="/contacto" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase">Contacto</NavLink>
-          <NavLink to="/favoritos" onClick={() => setMenuAbierto(false)} className="font-titulo text-3xl uppercase flex items-center gap-3">
+          <NavLink to="/favoritos" onClick={() => { window.scrollTo(0, 0); setMenuAbierto(false); }} className="font-titulo text-3xl uppercase flex items-center gap-3">
             Favoritos
             <span className="font-texto bg-lima text-negro text-xs font-extrabold rounded-full px-2">{cantidadFavoritos}</span>
           </NavLink>
@@ -213,13 +213,13 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
           flex-wrap: si el contenido no entra (p. ej. admin con
           Administración), el grupo de la derecha pasa a una segunda
           línea en lugar de desbordar. */}
-      <nav className="hidden md:block sticky top-0 z-10 bg-negro border-t border-zinc-800">
+      <nav className="hidden md:block sticky top-0 z-30 bg-negro border-t border-zinc-800">
         <div className="mx-auto max-w-7xl px-6 lg:px-16 flex items-center justify-between flex-wrap gap-y-1">
         <div className="flex gap-4 lg:gap-10">
           <NavLink to="/" className={estiloLink} end>Inicio</NavLink>
-          <a href="/#destacados" className="py-4 uppercase text-sm font-semibold tracking-wider text-gris hover:text-white">Destacado</a>
+          <NavLink to="/destacados" className={estiloLink}>Destacado</NavLink>
           <NavLink to="/contacto" className={estiloLink}>Contacto</NavLink>
-          <NavLink to="/favoritos" className={estiloLink}>
+          <NavLink to="/favoritos" onClick={() => window.scrollTo(0, 0)} className={estiloLink}>
             <span className="flex items-center gap-2">
               <FaRegHeart /> Favoritos
               <span className="bg-lima text-negro text-xs font-extrabold rounded-full px-2">{cantidadFavoritos}</span>

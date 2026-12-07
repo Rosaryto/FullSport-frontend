@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import Swal from 'sweetalert2';
 import { FiHeart, FiMinus, FiPlus } from 'react-icons/fi';
-import { listarProductos, obtenerProducto } from '../../helpers/queries';
+import {
+  agregarAlCarrito as agregarProductoAlCarrito,
+  listarProductos,
+  obtenerProducto,
+} from '../../helpers/queries';
 import type { Producto } from '../../interfaces/Producto';
+import type { CarritoBackend } from '../../datosProductosCarrito/TiposProductoCarrito';
 import { useAuth } from '../../context/AuthContext';
 import { useFavoritos } from '../../context/FavoritosContext';
 import { useAppContext } from '../../context/AppContext';
-import { productosDestacados } from '../../datosProductosPrueba/productosDestacados';
 import { ENVIO_GRATIS_DESDE, STOCK_BAJO } from '../../datosProductosCarrito/ProductoCarrito';
 
 // P07 · Detalle de producto · Ricardo
@@ -46,7 +50,7 @@ const TarjetaRelacionado = ({ producto }: { producto: Producto }) => {
 
 const DetalleProducto = () => {
   const { id } = useParams();
-  const { cantidadCarrito, setCantidadCarrito } = useAppContext();
+  const { setCantidadCarrito } = useAppContext();
   const { isAuthenticated } = useAuth();
   const favoritos = useFavoritos();
 
@@ -55,20 +59,34 @@ const DetalleProducto = () => {
   const [cargando, setCargando] = useState(true);
   const [cantidad, setCantidad] = useState(1);
 
-  const cargarRelacionados = async (actual: ProductoDetalle) => {
-    let lista: Producto[] = [];
+  // Pide productos al backend (si falla devuelve una lista vacía)
+  const pedirProductos = async (categoria: string) => {
     try {
-      const respuesta = await listarProductos(1, 5, '', idCategoria(actual));
+      const respuesta = await listarProductos(1, 8, '', categoria);
       if (respuesta && respuesta.status === 200) {
         const datos = await respuesta.json();
-        lista = datos.productos;
+        return datos.productos as Producto[];
       }
     } catch (error) {
       console.error(error);
     }
-    // Si el backend no devolvió nada, usamos los productos de prueba
-    if (lista.length === 0) lista = productosDestacados;
-    setRelacionados(lista.filter((item) => item._id !== actual._id).slice(0, 4));
+    return [];
+  };
+
+  const cargarRelacionados = async (actual: ProductoDetalle) => {
+    // Primero los de la misma categoría
+    let lista = (await pedirProductos(idCategoria(actual))).filter(
+      (item) => item._id !== actual._id
+    );
+    // Si no llegan a 4, se completa con otros productos de la tienda
+    if (lista.length < 4) {
+      const otros = await pedirProductos('');
+      const extra = otros.filter(
+        (item) => item._id !== actual._id && !lista.some((elegido) => elegido._id === item._id)
+      );
+      lista = [...lista, ...extra];
+    }
+    setRelacionados(lista.slice(0, 4));
   };
 
   const cargarProducto = async () => {
@@ -83,10 +101,6 @@ const DetalleProducto = () => {
       }
     } catch (error) {
       console.error(error);
-    }
-    // Mientras el backend no tenga productos cargados, usamos los de prueba
-    if (!encontrado) {
-      encontrado = productosDestacados.find((item) => item._id === id) ?? null;
     }
 
     setProducto(encontrado);
@@ -107,11 +121,41 @@ const DetalleProducto = () => {
     if (producto && cantidad < producto.stock) setCantidad(cantidad + 1);
   };
 
-  const agregarAlCarrito = () => {
+  const agregarAlCarrito = async () => {
     if (!producto) return;
-    // Por ahora solo suma al contador del menú. El carrito real lo arma P08.
-    setCantidadCarrito(cantidadCarrito + cantidad);
-    Swal.fire({
+
+    if (!isAuthenticated) {
+      void Swal.fire({ text: 'Iniciá sesión para agregar productos al carrito.', icon: 'info' });
+      return;
+    }
+
+    if (!/^[a-f\d]{24}$/i.test(producto._id)) {
+      void Swal.fire({ text: 'Este producto de prueba no se puede agregar al carrito.', icon: 'info' });
+      return;
+    }
+
+    const respuesta = await agregarProductoAlCarrito(producto._id, cantidad);
+
+    if (!respuesta) {
+      void Swal.fire({ text: 'No se pudo conectar con el servidor.', icon: 'error' });
+      return;
+    }
+
+    const datos = await respuesta.json().catch(() => null);
+
+    if (!respuesta.ok) {
+      void Swal.fire({
+        text: datos?.mensaje ?? 'No se pudo agregar el producto al carrito.',
+        icon: 'error',
+      });
+      return;
+    }
+
+    const carrito = datos as CarritoBackend;
+    const total = carrito.items.reduce((acumulado, item) => acumulado + item.cantidad, 0);
+    setCantidadCarrito(total);
+
+    void Swal.fire({
       title: 'Agregado al carrito',
       text: `${cantidad} x ${producto.nombre}`,
       icon: 'success',
@@ -128,7 +172,7 @@ const DetalleProducto = () => {
       void Swal.fire({ text: 'Iniciá sesión para guardar favoritos.', icon: 'info' });
       return;
     }
-    void favoritos.cambiarFavorito(producto);
+    void favoritos.cambiarFavorito({ ...producto, categoria: nombreCategoria(producto) });
   };
 
   if (cargando) {
@@ -161,7 +205,7 @@ const DetalleProducto = () => {
         {/* Migas de pan */}
         <nav className="text-sm text-gris">
           <Link to="/" className="hover:text-negro">
-            Home
+            Inicio
           </Link>
           <span className="mx-2">/</span>
           <span>{nombreCategoria(producto)}</span>
