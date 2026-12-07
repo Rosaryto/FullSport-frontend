@@ -16,13 +16,13 @@ const Favoritos = () => {
             <span aria-hidden="true" className="text-zinc-400">/</span>
             <span aria-current="page" className="text-lima">Favoritos</span>
           </nav>
-          <h1 className="mt-6 font-titulo text-5xl uppercase leading-none sm:text-7xl lg:text-8xl">Tus favoritos</h1>
+          <h1 className="mt-6 font-titulo text-5xl uppercase leading-none sm:text-7xl lg:text-[6.25rem]">Tus favoritos</h1>
           <p className="mt-5 text-zinc-400 sm:text-lg">
             Los productos que marcaste con el corazón. Para guardarlos tenés que iniciar sesión.
           </p>
         </div>
       </header>
-      <div className="mx-auto max-w-360 px-5 py-10 sm:px-8 lg:px-16 lg:py-14">
+      <div className="mx-auto max-w-360 px-5 py-10 sm:px-8 lg:px-16 lg:pb-24 lg:pt-12">
         {!isAuthenticated && <p>Iniciá sesión para ver tus favoritos.</p>}
         {cargando && <p role="status">Cargando tus favoritos…</p>}
         {error && (
@@ -39,7 +39,7 @@ const Favoritos = () => {
             {productos.length} {productos.length === 1 ? 'producto guardado' : 'productos guardados'}
           </p>
         )}
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-[1.125rem] sm:grid-cols-2 lg:grid-cols-4">
           {productos.map((producto) => (
             <TarjetaProducto key={producto._id} producto={producto} enFavoritos />
           ))}
