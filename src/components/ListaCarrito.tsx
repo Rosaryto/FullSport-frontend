@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { FiShoppingBag } from "react-icons/fi";
+import { FiArrowLeft, FiShoppingBag } from "react-icons/fi";
 import FilaProductoCarrito from "./FilaProductoCarrito";
 import type { ProductoCarrito } from "../datosProductosCarrito/TiposProductoCarrito";
 
@@ -50,9 +50,9 @@ export default function ListaCarrito({ productos, onCambiarCantidad, onEliminar,
 
 
       <div className="flex items-center justify-between pt-4">
-        <a href="#" className="inline-flex items-center gap-1.5 text-[0.72rem] font-semibold">
-          <i className="bi bi-arrow-left" aria-hidden="true" /> Seguir comprando
-        </a>
+        <Link to="/" className="inline-flex items-center gap-1.5 text-[0.72rem] font-semibold">
+          <FiArrowLeft aria-hidden="true" /> Seguir comprando
+        </Link>
         <button onClick={onVaciar} className="text-[0.72rem] font-semibold text-coral">
           Vaciar carrito
         </button>
