@@ -65,8 +65,8 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
 
         {/* Redes y buscador: solo en tablet y PC */}
         <div className="hidden md:flex items-center gap-5 text-white">
-          <a href="#" aria-label="Instagram" className="opacity-75 hover:opacity-100"><FaInstagram size={20} /></a>
-          <a href="#" aria-label="Facebook" className="opacity-75 hover:opacity-100"><FaFacebookF size={18} /></a>
+          <a href="https://www.instagram.com/fullsport_tienda/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="opacity-75 hover:opacity-100"><FaInstagram size={20} /></a>
+          <Link to="/facebook" aria-label="Facebook" className="opacity-75 hover:opacity-100"><FaFacebookF size={18} /></Link>
           {whatsappContacto && (
             <a href={whatsappContacto} aria-label="WhatsApp" className="opacity-75 hover:opacity-100"><FaWhatsapp size={20} /></a>
           )}
@@ -200,8 +200,8 @@ const Menu = ({ onOpenLogin, onOpenRegister }: MenuProps) => {
           </div>
 
           <div className="flex gap-4 mt-3">
-            <a href="#" aria-label="Instagram"><FaInstagram size={22} /></a>
-            <a href="#" aria-label="Facebook"><FaFacebookF size={20} /></a>
+            <a href="https://www.instagram.com/fullsport_tienda/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><FaInstagram size={22} /></a>
+            <Link to="/facebook" onClick={() => setMenuAbierto(false)} aria-label="Facebook"><FaFacebookF size={20} /></Link>
             {whatsappContacto && <a href={whatsappContacto} aria-label="WhatsApp"><FaWhatsapp size={22} /></a>}
           </div>
         </div>
