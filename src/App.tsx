@@ -15,6 +15,7 @@ import { FavoritosProvider } from "./context/FavoritosContext";
 import Menu from "./components/shared/Menu";
 import Footer from "./components/shared/Footer";
 import PantallaCarga from "./components/shared/PantallaCarga";
+import VolverArriba from "./components/shared/VolverArriba";
 import Inicio from "./components/pages/Inicio";
 import Destacados from "./components/pages/Destacados";
 import DetalleProducto from "./components/pages/DetalleProducto";
@@ -115,6 +116,7 @@ function AppContent() {
     >
       {/* Acá solo se pasan las acciones de sesión. Se navega a "/" para
           que los modales puedan abrirse desde las páginas de acceso público. */}
+      <VolverArriba />
       <Menu
         onOpenLogin={abrirLogin}
         onOpenRegister={() => {
