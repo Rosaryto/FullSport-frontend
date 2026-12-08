@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import Swal from 'sweetalert2';
-import { FiHeart, FiMinus, FiPlus } from 'react-icons/fi';
+import { FiHeart, FiMinus, FiPackage, FiPlus } from 'react-icons/fi';
 import {
   agregarAlCarrito as agregarProductoAlCarrito,
   listarProductos,
@@ -36,12 +36,16 @@ const TarjetaRelacionado = ({ producto }: { producto: Producto }) => {
       className="overflow-hidden rounded-3xl bg-white text-negro transition hover:-translate-y-1"
     >
       <div className="flex h-40 items-center justify-center bg-hueso/60 p-4 md:h-48">
-        <img src={producto.imagen} alt={producto.nombre} className="h-full object-contain" />
+        {producto.imagen ? (
+          <img src={producto.imagen} alt={producto.nombre} className="h-full object-contain" />
+        ) : (
+          <FiPackage aria-hidden="true" className="size-12 text-gris" />
+        )}
       </div>
       <div className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <p className="text-sm font-semibold">{producto.nombre}</p>
         <p className="font-titulo text-xl whitespace-nowrap">
-          $ {producto.precio.toLocaleString('es-AR')}
+          $ {producto.precio.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
         </p>
       </div>
     </Link>
@@ -217,26 +221,30 @@ const DetalleProducto = () => {
           {/* Imagen */}
           <div className="relative flex aspect-square items-center justify-center rounded-[2rem] bg-white p-8">
             {stockBajo && (
-              <span className="absolute left-5 top-5 rounded-full bg-coral px-3 py-1 text-xs font-extrabold uppercase text-white">
+              <span className="absolute left-5 top-5 z-10 rounded-full bg-coral px-3 py-1 text-xs font-extrabold uppercase text-white">
                 Quedan {producto.stock}
               </span>
             )}
             {sinStock && (
-              <span className="absolute left-5 top-5 rounded-full bg-negro px-3 py-1 text-xs font-extrabold uppercase text-white">
+              <span className="absolute left-5 top-5 z-10 rounded-full bg-negro px-3 py-1 text-xs font-extrabold uppercase text-white">
                 Sin stock
               </span>
             )}
             {producto.destacado && (
-              <span className="absolute right-5 top-5 rounded-full bg-negro px-3 py-1 text-xs font-extrabold uppercase text-lima">
+              <span className="absolute right-5 top-5 z-10 rounded-full bg-negro px-3 py-1 text-xs font-extrabold uppercase text-lima">
                 ★ Destacado
               </span>
             )}
             <div className="absolute size-3/4 rounded-full bg-lima/60"></div>
-            <img
-              src={producto.imagen}
-              alt={producto.nombre}
-              className="relative max-h-full w-full object-contain"
-            />
+            {producto.imagen ? (
+              <img
+                src={producto.imagen}
+                alt={producto.nombre}
+                className="relative max-h-full w-full object-contain"
+              />
+            ) : (
+              <FiPackage aria-hidden="true" className="relative size-24 text-gris" />
+            )}
           </div>
 
           {/* Datos del producto */}
@@ -248,7 +256,7 @@ const DetalleProducto = () => {
               {producto.nombre}
             </h1>
             <p className="mt-4 font-titulo text-4xl md:text-5xl">
-              $ {producto.precio.toLocaleString('es-AR')}
+              $ {producto.precio.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
             </p>
             <p className="mt-4 leading-relaxed text-negro/70">{producto.descripcion}</p>
 
