@@ -1,8 +1,31 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { FiArrowRight } from 'react-icons/fi';
+import { listarCategorias } from '../../../helpers/queries';
+import type { Categoria } from '../../../interfaces/Categoria';
 
 // P04 · Cartel de publicidad del inicio
 const BannerPublicidad = () => {
+  // La oferta es de pesas y mancuernas: el botón lleva a la búsqueda de esa categoría
+  const [linkOferta, setLinkOferta] = useState('/busqueda');
+
+  const buscarCategoriaOferta = async () => {
+    try {
+      const respuesta = await listarCategorias();
+      if (respuesta && respuesta.status === 200) {
+        const categorias: Categoria[] = await respuesta.json();
+        const pesas = categorias.find((categoria) => categoria.nombre === 'Pesas y mancuernas');
+        if (pesas) setLinkOferta(`/busqueda?categoria=${pesas._id}`);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    buscarCategoriaOferta();
+  }, []);
+
   return (
     <section className="bg-hueso">
       <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 lg:px-16">
@@ -29,7 +52,7 @@ const BannerPublicidad = () => {
             </div>
 
             <Link
-              to="/#productos"
+              to={linkOferta}
               className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-7 py-3 font-extrabold uppercase text-negro transition hover:-translate-y-0.5"
             >
               Ver ofertas <FiArrowRight />
