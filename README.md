@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/icono-fs.svg" alt="FullSport" width="120" />
+<img src="docs/banner-fullsport.svg" alt="FullSport" width="100%" />
 
 # FullSport · Frontend
 
