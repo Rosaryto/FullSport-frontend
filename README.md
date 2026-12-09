@@ -160,7 +160,7 @@ Trabajamos con Scrum en tres sprints, con el tablero en Trello y la comunicació
 
 | Integrante | GitHub | Qué hizo |
 |---|---|---|
-| **Rosario Pierrestegui** · Scrum Master | [@Rosaryto](https://github.com/Rosaryto) | Marca y mockup, base del proyecto, menú, inicio y slider, destacados, pantalla de carga, panel de administración, favoritos (back), correos y publicación en Netlify y Render |
+| **Rosario Pierrestegui** · Scrum Master | [@Rosaryto](https://github.com/Rosaryto) | Organización del equipo en Scrum, Trello y Slack. Marca, logo y mockup. Base del proyecto, menú, inicio y slider, destacados, pantalla de carga y panel de administración. Favoritos (back) y correos con Brevo. Creó las cuentas del proyecto (Gmail fullsport.dev, Brevo, Cloudinary e Instagram), publicó la tienda en Netlify y Render, y cargó los productos con sus fotos |
 | **Ricardo Vosahlo** | [@ricardovosahlounsta-cloud](https://github.com/ricardovosahlounsta-cloud) | Categorías y publicidad, detalle de producto, subida de imágenes |
 | **José Taboada** | [@JosemT03](https://github.com/JosemT03) | Productos, grilla y paginación, página de favoritos, footer, contacto y ayuda |
 | **Victoria Micaela Ponce** | [@vimi08](https://github.com/vimi08) | Usuarios y sesión, login, registro y recuperación de contraseña, búsqueda |
