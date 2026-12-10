@@ -475,7 +475,7 @@ const Busqueda = () => {
       type="button"
       onClick={() => {
         window.scrollTo(0, 0);
-        navigate("/");
+        navigate("/destacados");
       }}
       className="w-fit shrink-0 rounded-full bg-negro px-8 py-4 text-xs font-extrabold uppercase text-lima transition hover:scale-105 hover:bg-lima hover:text-negro"
     >
