@@ -1,6 +1,6 @@
 import type { CategoriaFormulario } from '../interfaces/Categoria';
 import type { ProductoFormulario } from '../interfaces/Producto';
-import type { CrearOrdenPayload } from '../datosProductosCarrito/TiposProductoCarrito';
+import type { CrearOrdenPayload } from '../interfaces/TiposProductoCarrito';
 
 // Todas las peticiones al backend van en este archivo
 const urlBase = import.meta.env.VITE_API_FULLSPORT;
