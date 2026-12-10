@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { STOCK_BAJO } from '../datosProductosCarrito/ProductoCarrito';
-import type { ProductoCarrito } from '../datosProductosCarrito/TiposProductoCarrito';
+import { STOCK_BAJO } from '../interfaces/TiposProductoCarrito';
+import type { ProductoCarrito } from '../interfaces/TiposProductoCarrito';
 import { FaTrash } from 'react-icons/fa';
 import { FiPackage } from 'react-icons/fi';
 

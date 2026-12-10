@@ -8,11 +8,11 @@ import {
   obtenerProducto,
 } from '../../helpers/queries';
 import type { Producto } from '../../interfaces/Producto';
-import type { CarritoBackend } from '../../datosProductosCarrito/TiposProductoCarrito';
+import type { CarritoBackend } from '../../interfaces/TiposProductoCarrito';
 import { useAuth } from '../../context/AuthContext';
 import { useFavoritos } from '../../context/FavoritosContext';
 import { useAppContext } from '../../context/AppContext';
-import { ENVIO_GRATIS_DESDE, STOCK_BAJO } from '../../datosProductosCarrito/ProductoCarrito';
+import { ENVIO_GRATIS_DESDE, STOCK_BAJO } from '../../interfaces/TiposProductoCarrito';
 
 // P07 · Detalle de producto · Ricardo
 
