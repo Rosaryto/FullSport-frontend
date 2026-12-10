@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import type { Producto, RespuestaProductos } from '../../../interfaces/Producto';
 import { listarDestacados } from '../../../helpers/queries';
-import { STOCK_BAJO } from '../../../datosProductosCarrito/ProductoCarrito';
+import { STOCK_BAJO } from '../../../interfaces/TiposProductoCarrito';
 
 // P02 · Slider de productos destacados del inicio
 

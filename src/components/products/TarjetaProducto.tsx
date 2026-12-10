@@ -6,9 +6,9 @@ import { useAuth } from '../../context/AuthContext';
 import { useAppContext } from '../../context/AppContext';
 import type { ProductoFavorito } from '../../context/FavoritosContext';
 import { useFavoritos } from '../../context/FavoritosContext';
-import { STOCK_BAJO } from '../../datosProductosCarrito/ProductoCarrito';
+import { STOCK_BAJO } from '../../interfaces/TiposProductoCarrito';
 import { agregarAlCarrito as agregarProductoAlCarrito } from '../../helpers/queries';
-import type { CarritoBackend } from '../../datosProductosCarrito/TiposProductoCarrito';
+import type { CarritoBackend } from '../../interfaces/TiposProductoCarrito';
 
 // Tarjeta de producto reutilizable. Reproduce el diseño y el comportamiento
 // de la tarjeta de GrillaProductos (catálogo del inicio): badge de stock,
