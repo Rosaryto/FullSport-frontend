@@ -62,3 +62,13 @@ export interface RespuestaOrdenMP {
   external_reference?: string;
   [clave: string]: unknown;
 }
+
+
+// Por debajo de este stock se muestra "Quedan N" en coral
+export const STOCK_BAJO = 3;
+
+// Envío a domicilio gratis desde este monto
+export const ENVIO_GRATIS_DESDE = 100000;
+
+// Costo del envío a domicilio cuando no llega al mínimo (no figura en el diseño)
+export const COSTO_ENVIO = 6500;

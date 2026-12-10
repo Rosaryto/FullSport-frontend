@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { FiArrowLeft, FiShoppingBag } from "react-icons/fi";
 import FilaProductoCarrito from "./FilaProductoCarrito";
-import type { ProductoCarrito } from "../datosProductosCarrito/TiposProductoCarrito";
+import type { ProductoCarrito } from "../interfaces/TiposProductoCarrito";
 
 interface ListaCarritoProps {
   productos: ProductoCarrito[];

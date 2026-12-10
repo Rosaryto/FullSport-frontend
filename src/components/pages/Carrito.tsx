@@ -6,14 +6,14 @@ import ListaCarrito from "../ListaCarrito";
 import {
   ENVIO_GRATIS_DESDE,
   COSTO_ENVIO,
-} from "../../datosProductosCarrito/ProductoCarrito";
+} from "../../interfaces/TiposProductoCarrito";
 import type {
   CampoEnvio,
   CarritoBackend,
   DatosEnvio as Datos,
   ProductoCarrito,
   TipoEnvio,
-} from "../../datosProductosCarrito/TiposProductoCarrito";
+} from "../../interfaces/TiposProductoCarrito";
 import DatosEnvio from "../DatosEnviosCarrito";
 import Resumen from "../ResumenCarrito";
 import {

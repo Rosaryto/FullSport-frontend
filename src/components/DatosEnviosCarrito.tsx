@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
-import { ENVIO_GRATIS_DESDE } from '../datosProductosCarrito/ProductoCarrito';
-import type { CampoEnvio, DatosEnvio as Datos, TipoEnvio } from '../datosProductosCarrito/TiposProductoCarrito';
+import { ENVIO_GRATIS_DESDE } from '../interfaces/TiposProductoCarrito';
+import type { CampoEnvio, DatosEnvio as Datos, TipoEnvio } from '../interfaces/TiposProductoCarrito';
 import {
   REGLAS_ENVIO,
   sanitizarCampo,
