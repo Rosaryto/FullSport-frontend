@@ -7,7 +7,7 @@ import { useAppContext } from '../../context/AppContext';
 import { useFavoritos } from '../../context/FavoritosContext';
 import { cargarPaginaCatalogo } from '../../helpers/catalogo';
 import { agregarAlCarrito as agregarProductoAlCarrito } from '../../helpers/queries';
-import type { CarritoBackend } from '../../datosProductosCarrito/TiposProductoCarrito';
+import type { CarritoBackend } from '../../interfaces/TiposProductoCarrito';
 
 const precioARS = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
 

@@ -2,7 +2,7 @@ import type {
   CampoEnvio,
   DatosEnvio,
   TipoEnvio,
-} from '../datosProductosCarrito/TiposProductoCarrito';
+} from '../interfaces/TiposProductoCarrito';
 
 export interface ReglaCampo {
   etiqueta: string;

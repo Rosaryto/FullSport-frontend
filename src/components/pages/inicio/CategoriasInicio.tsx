@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { FiMinus, FiPlus } from 'react-icons/fi';
 import { listarCategorias } from '../../../helpers/queries';
 import type { Categoria } from '../../../interfaces/Categoria';
-import { ENVIO_GRATIS_DESDE } from '../../../datosProductosCarrito/ProductoCarrito';
+import { ENVIO_GRATIS_DESDE } from '../../../interfaces/TiposProductoCarrito';
 
 // P04 · Lista de categorías del inicio y publicidad de envío gratis
 
